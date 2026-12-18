@@ -46,7 +46,7 @@ import { cameraAt } from '../../packages/schema/camera-track.mjs';
 import { validateMeasures, validateLabels, validateBonds } from '../../plugins/structure/annotations.mjs';
 import { drawAnnotations, clearAnnotations } from '../../plugins/structure/annotation-draw.mjs';
 import { drawSurfaces, validateSurfaces } from '../../plugins/structure/surface-draw.mjs';
-import { lookPackById, validateLookPack, LOOK_PACKS, LOOK_PACK_IDS } from '../../plugins/structure/look-packs.mjs';
+import { lookPackById, validateLookPack, LOOK_PACKS, LOOK_PACK_IDS, colorStateOf } from '../../plugins/structure/look-packs.mjs';
 import { createColorState, resolveColor, isDefault, validateColorState } from './color-scheme.mjs';
 import { describeTools } from './tool-help.mjs';
 import { capabilityReport } from './capabilities.mjs';
@@ -880,6 +880,8 @@ function boot() {
     }
     try { active.lookPackId = validateLookPack(view?.lookPack); } catch { active.lookPackId = undefined; }   // a damaged or unknown pack id is ignored
     try { viewport.setLook(active.lookPackId ? lookPackById(active.lookPackId).render : null); } catch (error) { console.warn('光影包未能应用：', error.message); }   // every scene starts from its own look (none = the ink style)
+    { const packStyle = active.lookPackId ? LOOK_PACKS[active.lookPackId]?.style : undefined;   // a pack made for one representation (原子填充) opens in it, unless the work stored a style of its own
+      if (packStyle && active.model && !structureSources(active.scene)[0]?.provenance?.viewerStyle) Promise.resolve().then(() => { if (active?.lookPackId && active.model) { refreshStructureView(packStyle); syncControls(); } }); }
     try { active.annotationState = { measures: validateMeasures(view?.measures), labels: validateLabels(view?.labels), bonds: validateBonds(view?.bonds) }; active.surfaceState = validateSurfaces(view?.surfaces); Promise.resolve().then(drawAnnotationsNow); } catch { /* a damaged block is ignored */ }
     if (Array.isArray(view?.styles)) { try { active.styleState = validateStyles(view.styles); Promise.resolve().then(() => { if (active?.styleState?.length) refreshStructureView(); }); } catch { /* a damaged block is ignored */ } }
     if (view?.spin) Promise.resolve().then(() => objectSpin.restore(view.spin));
@@ -1095,7 +1097,7 @@ function boot() {
         select.dataset.structurePartStyle = key;
         select.setAttribute('aria-label', `${nodes[0].name} 的表示`);
         for (const [value, text] of [['', '跟随结构'], ['cartoon', '结构示意'], ['blob', '团块'],
-          ['functional', '功能分区'], ['surface', '低分辨率表面'], ['backbone', '主链']]) {
+          ['functional', '功能分区'], ['surface', '低分辨率表面'], ['backbone', '主链'], ['spacefill', '原子填充']]) {
           select.add(new Option(text, value));
         }
         const asset = active.scene.assets.find(({ id }) => id === nodes[0].assetId);
@@ -2059,8 +2061,16 @@ function boot() {
     bondState: () => (active?.model ? active.annotationState?.bonds ?? [] : null),
     setBonds: (bonds) => { active.annotationState = { ...(active.annotationState ?? { measures: [], labels: [] }), bonds: validateBonds(bonds) }; drawAnnotationsNow(); },
     lookPack: () => active?.lookPackId ?? null,
-    lookPacks: () => LOOK_PACK_IDS.map((id) => ({ id, name: LOOK_PACKS[id].name, summary: LOOK_PACKS[id].summary })),
-    setLookPack: (id) => { active.lookPackId = id ?? undefined; viewport.setLook(id ? lookPackById(id).render : null); drawAnnotationsNow(); },
+    lookPacks: () => LOOK_PACK_IDS.map((id) => ({ id, name: LOOK_PACKS[id].name, summary: LOOK_PACKS[id].summary, ...(LOOK_PACKS[id].style ? { style: LOOK_PACKS[id].style } : {}) })),
+    setLookPack: (id, { recolor = false, restyle = recolor } = {}) => {
+      const pack = id ? lookPackById(id) : null;
+      active.lookPackId = id ?? undefined; viewport.setLook(pack ? pack.render : null);
+      const done = [];
+      if (pack && recolor && active.model) { active.colorState = validateColorState(colorStateOf(pack)); done.push('colors'); }
+      if (pack?.style && restyle && active.model) { refreshStructureView(pack.style); syncControls(); showStructureParts(); done.push('style'); }
+      else if (done.length) refreshStructureView();
+      drawAnnotationsNow(); return done;
+    },
     surfaceCheck: (expression) => (active?.model ? evaluateSelection(expression, selectionSpace(active.model)).residues.length : 0),
     surfaceState: () => (active?.model ? active.surfaceState ?? [] : null),
     setSurfaces: (surfaces) => { active.surfaceState = validateSurfaces(surfaces); drawAnnotationsNow(); return active.surfaceState; },
