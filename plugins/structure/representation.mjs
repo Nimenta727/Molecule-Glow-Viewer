@@ -3,6 +3,7 @@ import { densitySurface } from './density-surface.mjs';
 import { bondsByDistance } from './chemical-component.mjs';
 
 import { ribbonLayers } from './cartoon-mesh.mjs';
+import { atomPart, isNucleotideResidue } from './atom-parts.mjs';
 
 export const PRESENTATION_METERS_PER_ANGSTROM = 0.05;
 const WATER_NAMES = new Set(['HOH', 'WAT', 'DOD', 'H2O']);
@@ -234,6 +235,39 @@ function backboneLayers(markers, centered, look = {}, defaultStyle = 'backbone')
   return [...byColor].map(([color, points]) => (color ? { mode: 'lines', positions: flat(points), color, pinned: true } : { mode: 'lines', positions: flat(points), color: BACKBONE_COLORS.default }));
 }
 
+/* van der Waals radii (Bondi 1964) of the heavy atoms of proteins and nucleic acids; other elements 1.8 A */
+const VDW_RADIUS = Object.freeze({ C: 1.7, N: 1.55, O: 1.52, S: 1.8, P: 1.8, SE: 1.9, F: 1.47, CL: 1.75, BR: 1.85, I: 1.98 });
+export const MAX_SPACEFILL_ATOMS = 400000;
+/**
+ * Space-filling ("原子填充"): every heavy atom of the polymer residues (and of non-water ligands) as a sphere of its van der Waals radius, the look of the cell-biology films and of Goodsell's
+ * pictures. Colour, per atom: a part rule of the author's look (`look.partColorOf(atom, part)`: nucleic backbone / base, protein backbone / side chain), else the residue colour
+ * (`look.colorOf`), else the chain's colour. One `spheres` layer per colour, with a radius per sphere (`radii`). Residues styled 'hidden' are left out; ions are drawn like any atom (1.8 A unless listed).
+ */
+function spacefillLayers(ordered, model, centered, look, base) {
+  const byColor = new Map();
+  /* a residue the selection language does not see (a 5' nucleotide without its phosphate, a residue without CA) takes the rules of its nearest neighbour of the same kind */
+  const kinds = ordered.map((r) => (isPolymer(r.atom, model.format) ? (isNucleotideResidue(r.atoms.map(({ name }) => name)) ? 'nucleotide' : 'residue') : null));   // only polymer residues borrow
+  const ruled = (r) => look.colorOf?.(r.atom) !== undefined || ['backbone', 'base', 'sidechain'].some((p) => look.partColorOf?.(r.atom, p) !== undefined);
+  const has = ordered.map((r) => (look.colorOf || look.partColorOf) && ruled(r));
+  const proxy = (k) => { if (has[k] || !(look.colorOf || look.partColorOf)) return ordered[k].atom; for (let d = 1; d < 4; d++) for (const j of [k - d, k + d]) if (kinds[k] && has[j] && kinds[j] === kinds[k]) return ordered[j].atom; return ordered[k].atom; };
+  for (let k = 0; k < ordered.length; k++) {
+    const residue = ordered[k];
+    if (look.styleOf?.(residue.atom) === 'hidden') continue;
+    const heavy = residue.atoms.filter(({ atom }) => !['H', 'D'].includes(text(atom.element).toUpperCase()));
+    if (!heavy.length) continue;
+    const nucleotide = kinds[k] === 'nucleotide' || (!kinds[k] && isNucleotideResidue(heavy.map(({ name }) => name))), key = proxy(k), residueColor = look.colorOf?.(key);
+    for (const { atom, name, pos } of heavy) {
+      const color = look.partColorOf?.(key, atomPart(name, nucleotide)) ?? residueColor ?? '';
+      if (!byColor.has(color)) byColor.set(color, { points: [], radii: [] });
+      const bucket = byColor.get(color);
+      bucket.points.push(centered.point(pos));
+      bucket.radii.push((VDW_RADIUS[text(atom.element).toUpperCase()] ?? 1.8) * PRESENTATION_METERS_PER_ANGSTROM);
+    }
+  }
+  return [...byColor].map(([color, { points, radii }]) => ({ mode: 'spheres', positions: flat(points), radii, radius: 1.7 * PRESENTATION_METERS_PER_ANGSTROM,
+    color: color || base, ...(color ? { pinned: true } : {}), role: 'spacefill' }));
+}
+
 const ELEMENT_TINT = { N: '4e79d6', O: 'e05a4a', S: 'e0b83a', P: 'e58a3a' };   // written without # like the other look colours; the viewport adds it
 /**
  * Atom-level sticks for the residues the author set to 'sticks' (drawn on top of the cartoon): every heavy atom of the residue, bonds by covalent distance, plus the peptide bond to the next residue.
@@ -270,10 +304,10 @@ function stickLayers(ordered, model, centered, look, defaultStyle) {
  * Cartoon colors are only visual hints for deposited helix and sheet ranges (red and gold); they are not calculated predictions.
  */
 export function buildRepresentations(model, { style = 'backbone', functionalRules, look = {}, detail = 'full' } = {}) {
-  if (!['backbone', 'cartoon', 'blob', 'functional', 'surface'].includes(style)) throw new TypeError(`Unsupported representation style: ${style}`);
+  if (!['backbone', 'cartoon', 'blob', 'functional', 'surface', 'spacefill'].includes(style)) throw new TypeError(`Unsupported representation style: ${style}`);
   const chosen = selectCoordinateAtoms(model);
   const centered = centerAndScale(chosen);
-  const residueLevel = style === 'cartoon' || style === 'backbone' || style === 'blob';   // surface and functional keep the look of the whole chain
+  const residueLevel = style === 'cartoon' || style === 'backbone' || style === 'blob' || style === 'spacefill';   // surface and functional keep the look of the whole chain
   const appearance = residueLevel ? look : {};
   const coreLigands = Array.isArray(functionalRules?.coreLigands) ? new Set(functionalRules.coreLigands) : null;
   const nearLigand = style === 'functional' ? createLigandNeighborhood(chosen
@@ -314,15 +348,17 @@ export function buildRepresentations(model, { style = 'backbone', functionalRule
     const drawn = (wanted) => (hasLook ? true : style === wanted);
     // cartoon and backbone are real 3D geometry: a smooth curve swept with a ribbon (helix, strand with arrow) or a round tube (coil, backbone) — see cartoon-mesh.mjs
     // detail 'preview' (the geometry stored in a scene package as a fallback picture) keeps the light flat ribbon and lines: the full 3D geometry of a large complex would not fit in a package
-    if (detail === 'preview') {
+    if (style === 'spacefill') {   // atom-level: the residue-level styles of the author's rules are not mixed in (only 'hidden' is honoured)
+      layers.push(...spacefillLayers(ordered, model, centered, appearance, BLOB_COLORS[groupIndex % BLOB_COLORS.length]));
+    } else if (detail === 'preview') {
       if (drawn('cartoon')) layers.push(...cartoonLayers(markers, ranges, centered, appearance, style));
       if (drawn('backbone')) {
         if (hasLook) layers.push(...backboneLayers(markers, centered, appearance, style));
         else { const positions = linePositions(markers, centered); if (positions.length) layers.push({ mode: 'lines', positions, color: BACKBONE_COLORS.default }); }
       }
     } else if (drawn('cartoon') || drawn('backbone')) layers.push(...ribbonLayers(markers, ranges, centered, appearance, style === 'backbone' ? 'backbone' : style === 'cartoon' ? 'cartoon' : style, { rangeTypeFor, residueGap, colors: BACKBONE_COLORS, quality: chosen.length > 200000 ? 'minimal' : chosen.length > 60000 ? 'coarse' : 'fine' }));
-    if (hasLook && look.styleOf) layers.push(...stickLayers(ordered, model, centered, appearance, style));
-    if (drawn('blob') && markers.length) {
+    if (hasLook && look.styleOf && style !== 'spacefill') layers.push(...stickLayers(ordered, model, centered, appearance, style));
+    if (style !== 'spacefill' && drawn('blob') && markers.length) {
       const base = BLOB_COLORS[groupIndex % BLOB_COLORS.length], radius = 2.1 * PRESENTATION_METERS_PER_ANGSTROM;
       if (!hasLook) layers.push({ mode: 'spheres', positions: flat(markers.map(({ raw }) => centered.point(raw))), color: base, radius });
       else {

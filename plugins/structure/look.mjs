@@ -90,12 +90,14 @@ export function lookFor(model, { colors, styles } = {}, { base, sourceId, primar
   const mine = (rule) => sourceId === undefined || (rule.structure ?? primaryId ?? sourceId) === sourceId;
   const colorRules = (colors?.residues ?? []).filter(mine), styleRules = (sourceId === undefined || primaryId === undefined || sourceId === primaryId) ? (styles ?? []) : [];
   if (!colorRules.length && !styleRules.length && !(base && base.size)) return null;
-  const space = selectionSpace(model), colorMap = new Map(base ?? []), styleMap = new Map();
+  const space = selectionSpace(model), colorMap = new Map(base ?? []), styleMap = new Map(), partMap = new Map();
   for (const rule of colorRules) {
     const picked = evaluateSelection(rule.expr, space).residues;
+    if (rule.part) { for (const r of picked) { const id = residueIdentity(r.atom); partMap.set(id, { ...partMap.get(id), [rule.part]: rule.color }); } continue; }   // atom-level: only the space-filling representation draws it
     if (rule.scheme) for (const [id, color] of propertyColors(model, picked, rule.scheme)) colorMap.set(id, color);
     else for (const r of picked) colorMap.set(residueIdentity(r.atom), rule.color);
   }
   for (const rule of styleRules) for (const r of evaluateSelection(rule.expr, space).residues) styleMap.set(residueIdentity(r.atom), rule.style);
-  return { colorOf: colorMap.size ? (atom) => colorMap.get(residueIdentity(atom)) : undefined, styleOf: styleMap.size ? (atom) => styleMap.get(residueIdentity(atom)) : undefined };
+  return { colorOf: colorMap.size ? (atom) => colorMap.get(residueIdentity(atom)) : undefined, styleOf: styleMap.size ? (atom) => styleMap.get(residueIdentity(atom)) : undefined,
+    partColorOf: partMap.size ? (atom, part) => partMap.get(residueIdentity(atom))?.[part] : undefined };
 }

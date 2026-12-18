@@ -8,7 +8,7 @@ import { contactsBetween } from '../../plugins/structure/contacts.mjs';
 import { validateLabels, computeAnnotations } from '../../plugins/structure/annotations.mjs';
 import { applyCameraSpec } from './camera-spec.mjs';
 
-const STYLES = new Set(['cartoon', 'backbone', 'blob', 'functional', 'surface']);
+const STYLES = new Set(['cartoon', 'backbone', 'blob', 'functional', 'surface', 'spacefill']);
 const object = (value) => value && typeof value === 'object' && !Array.isArray(value);
 const finite = (value, min, max, label) => {
   if (typeof value !== 'number' || !Number.isFinite(value) || value < min || value > max) throw new Error(`${label} 超出范围。`);
@@ -129,7 +129,7 @@ export function createViewerCommands(host) {
       needScene();
       if (object(value) && Object.keys(value).some((key) => key !== 'mode')) throw new Error('当前表示命令只接受 mode；按选择换表示尚待迁移。');
       const style = object(value) ? value.mode : value;
-      if (!STYLES.has(style)) throw new Error('表示应为 cartoon、backbone、blob、functional 或 surface。');
+      if (!STYLES.has(style)) throw new Error('表示应为 cartoon、backbone、blob、functional、surface 或 spacefill（原子填充）。');
       if (!host.current().model) throw new Error('结构插件或坐标不可用。');
       host.represent(style); return { representation: style };
     },
@@ -340,13 +340,17 @@ export function createViewerCommands(host) {
     },
     lookPack(value) {
       needScene();
-      const id = Array.isArray(value) ? value[0] : value;
+      const id = Array.isArray(value) ? value[0] : value, options = Array.isArray(value) && object(value[1]) ? value[1] : {};
+      if (Object.keys(options).some((key) => !['recolor', 'restyle'].includes(key)) || Object.values(options).some((v) => typeof v !== 'boolean')) throw new Error('lookPack 的选项只有 recolor、restyle（布尔值）。');
       if (id == null) return { current: host.lookPack?.() ?? null, packs: host.lookPacks?.() ?? [] };
       if (typeof id !== 'string') throw new Error('光影包应为名称字符串，或 "none"。');
       const packs = host.lookPacks?.() ?? [];
       if (id !== 'none' && !packs.some((pack) => pack.id === id)) throw new Error(`没有光影包“${id}”：可用的有 ${packs.map((pack) => pack.id).join('、') || '（无）'}，或 "none"。`);
-      host.setLookPack(id === 'none' ? null : id);
-      return { current: id === 'none' ? null : id, note: id === 'none' ? '已回到默认的墨线风格。' : `光影包只改外观（光、背景、环境遮蔽、景深），不改坐标；颜色不变。` };
+      const done = host.setLookPack(id === 'none' ? null : id, options) ?? [];
+      const pack = packs.find((p) => p.id === id);
+      const note = id === 'none' ? '已回到默认的墨线风格。'
+        : `光影包只改外观，不改坐标。${done.includes('colors') ? '已换成包里的配色。' : '颜色不变（{recolor:true} 连配色一起换）。'}${done.includes('style') ? `已切换到它推荐的表示（${pack.style}）。` : pack?.style ? `这个包是为 ${pack.style} 表示做的（{restyle:true} 一起切换）。` : ''}`;
+      return { current: id === 'none' ? null : id, applied: done, note };
     },
     clip(value) {
       needScene();
