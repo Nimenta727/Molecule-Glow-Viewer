@@ -2,14 +2,14 @@
   "format": "glow-plugin",
   "schemaVersion": 1,
   "id": "org.glow.plugin.look-packs",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "name": "光影包",
-  "summary": "四套成套的光影（暗场、冷光、暖光、论文白底）：只改光线、背景、环境遮蔽、轮廓光和景深，不改坐标和颜色；可在工坊的插件区单独停用。",
+  "summary": "五套成套的光影（暗场、冷光、暖光、论文白底、电影感·紫幕）：改光线、背景、环境遮蔽、轮廓光和景深，不改坐标；电影感·紫幕连同配色和“原子填充”表示一起套用；可在工坊的插件区单独停用。",
   "category": "render",
   "adds": [
-    "Viewer“查看”页的“光影”一行：四个光影包按钮和“默认墨线”，作品里存的光影包打开时照常显示",
-    "命令 glow.lookPack：读取、套用或取消光影包；Studio 的 studio.lookPack 用同一份定义（另可同时套用配色）",
-    "四个包：暗场·细胞内部（glow.cell-dark）、冷光·膜蛋白（glow.membrane-cool）、暖光·活性位点（glow.active-site-warm）、论文白底（paper.clean-white，无轮廓和景深，用于投稿图）",
+    "Viewer“查看”页的“光影”一行：五个光影包按钮和“默认墨线”，作品里存的光影包打开时照常显示（为某种表示做的包打开时用那种表示）",
+    "命令 glow.lookPack：读取、套用或取消光影包，glow.lookPack(id,{recolor:true,restyle:true}) 连同配色和推荐表示；Studio 的 studio.lookPack 用同一份定义（默认同时套用配色）",
+    "五个包：暗场·细胞内部（glow.cell-dark）、冷光·膜蛋白（glow.membrane-cool）、暖光·活性位点（glow.active-site-warm）、电影感·紫幕（glow.cinematic-plum，原子填充，核酸主链红、碱基米白、蛋白紫，科普动画画风）、论文白底（paper.clean-white，无轮廓和景深，用于投稿图）",
     "渲染：渐变天空、抖动采样的屏幕空间环境遮蔽、轮廓光、雾、景深和一遍平滑；只影响画面，不进入坐标、证据或分析结果"
   ],
   "usage": [
@@ -17,6 +17,11 @@
       "title": "给一个结构换光影",
       "how": "Viewer 打开结构 → “查看”页 → “光影”一行点一个包；再点“默认墨线”回到原样",
       "note": "光影包不改颜色；颜色在同一页的“颜色”里改。截图或导出时画面里的光影与屏幕一致"
+    },
+    {
+      "title": "电影感 DNA（科普动画画风）",
+      "how": "Viewer 打开含核酸和蛋白的结构（例如 1KX5 核小体）→ “查看”页 → “光影”一行点“电影感·紫幕”",
+      "note": "这个包会把表示换成“原子填充”（每个重原子一个范德华球）并换成包里的配色；大结构（几十万原子）在普通显卡上可能较慢"
     }
   ],
   "provides": [
@@ -31,12 +36,17 @@
         "LOOK_PACKS",
         "LOOK_PACK_IDS",
         "lookPackById",
-        "validateLookPack"
+        "validateLookPack",
+        "colorStateOf"
       ]
     },
     {
       "type": "cli",
       "path": "tools/studio-look-check.cjs"
+    },
+    {
+      "type": "cli",
+      "path": "tools/look-pack-shot.cjs"
     }
   ],
   "dependencies": [

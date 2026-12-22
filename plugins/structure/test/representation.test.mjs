@@ -157,7 +157,7 @@ test('ligand contacts group residues and report minimum heavy-atom distances in 
 test('empty inputs produce no representations and unsupported styles fail explicitly', () => {
   assert.deepEqual(buildRepresentations({ atoms: [] }), []);
   assert.deepEqual(selectStructure({ atoms: [] }), []);
-  assert.throws(() => buildRepresentations(fixture(), { style: 'spacefill' }), /Unsupported representation style/);
+  assert.throws(() => buildRepresentations(fixture(), { style: 'wireframe' }), /Unsupported representation style/);
 });
 
 // ---- per-residue look (the authoring tools): colour and style of a chosen part, in every residue-level style ----

@@ -79,7 +79,7 @@ export function createViewPanel({ root, navRoot, api, viewport, chains, document
     try {
       const result = await api.run('lookPack', undefined);
       packRow.replaceChildren();
-      for (const pack of result.packs ?? []) choice(packRow, pack.name, () => run('lookPack', pack.id, `光影：${pack.name}。${pack.summary ?? ''}`), { title: pack.summary ?? '', 'data-pack': pack.id });
+      for (const pack of result.packs ?? []) choice(packRow, pack.name, () => run('lookPack', pack.style ? [pack.id, { recolor: true, restyle: true }] : pack.id, `光影：${pack.name}。${pack.style ? '（连同配色和推荐的表示一起套用）' : ''}${pack.summary ?? ''}`), { title: pack.summary ?? '', 'data-pack': pack.id });   // a pack made for one representation is useless without it
       choice(packRow, '默认墨线', () => run('lookPack', 'none', '已回到默认墨线风格。'), { 'data-pack': 'none' });
       press(packRow, packRow.querySelector(`[data-pack="${result.current ?? 'none'}"]`));   // the pack the work opened with is shown as chosen
     } catch (error) { packRow.replaceChildren(make('span', { class: 'view-hint', text: error.message })); }
