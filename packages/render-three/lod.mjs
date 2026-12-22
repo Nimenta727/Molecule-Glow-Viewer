@@ -1,5 +1,5 @@
 /**
- * Level of detail for many copies of one prototype (docs/PLUGIN_ROADMAP.md, B1). Pure: no three.js here, so it is tested in Node and the viewport only has to draw what it says.
+ * Level of detail for many copies of one prototype (docs/PLUGINS.md, B1). Pure: no three.js here, so it is tested in Node and the viewport only has to draw what it says.
  *
  * A prototype comes in several levels, most detailed first (the full representation, then coarse blobs, then one ellipsoid, then a tiny marker). For every instance the plan picks a level
  * from how big the instance looks on screen (its bounding sphere in pixels), drops instances outside the view, and then, if the frame would still cost more triangles than the budget,

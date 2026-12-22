@@ -1,4 +1,4 @@
-// C2 on a real membrane protein (docs/PLUGIN_ROADMAP.md): KcsA (1K4C) is placed in a membrane by the project's own automatic placement (hydrophobic-belt scan, plugins/structure/membrane-placement.mjs),
+// C2 on a real membrane protein (docs/PLUGINS.md): KcsA (1K4C) is placed in a membrane by the project's own automatic placement (hydrophobic-belt scan, plugins/structure/membrane-placement.mjs),
 // then 40 copies are embedded on a vesicle of radius 400 A. Checked on the atoms: the hydrophobic belt of every copy straddles the vesicle's mid-surface (within the half thickness the placement found),
 // the channel axis points along the surface normal, and no two copies come within 4 A of each other. Usage: node tools/embed-check.mjs <structures-dir>
 import fs from 'node:fs';

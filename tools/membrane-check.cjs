@@ -1,4 +1,4 @@
-// Real-browser check of the membrane builder (docs/PLUGIN_ROADMAP.md B3): a bilayer is drawn as two translucent leaflets around a real structure (KcsA, 1K4C), in several shapes, refused when wrong, and cleared.
+// Real-browser check of the membrane builder (docs/PLUGINS.md B3): a bilayer is drawn as two translucent leaflets around a real structure (KcsA, 1K4C), in several shapes, refused when wrong, and cleared.
 // Usage: node tools/membrane-check.cjs [structures-dir]   (node tools/fetch-smoke-structures.mjs --dir desktop/dist/smoke-structures; Playwright with Chromium)
 const { chromium } = require('playwright'); const fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
 const ROOT = path.resolve(__dirname, '..'), ORIGIN = 'http://localhost:8765', FIXTURES = path.resolve(process.argv[2] || path.join(ROOT, 'desktop/dist/smoke-structures'));

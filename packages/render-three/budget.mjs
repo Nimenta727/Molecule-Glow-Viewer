@@ -1,5 +1,5 @@
 /**
- * Hardware budget (docs/PLUGIN_ROADMAP.md, B4). A frame costs what the GPU takes to draw its triangles, so a scene that holds its frame rate on one machine can crawl on another. This module does the
+ * Hardware budget (docs/PLUGINS.md, B4). A frame costs what the GPU takes to draw its triangles, so a scene that holds its frame rate on one machine can crawl on another. This module does the
  * arithmetic that turns a measurement made on the user's own machine into a triangle budget (the number the instancing code, B1, needs) and a plain recommendation. Pure; the viewport measures,
  * this decides. Nothing here knows what a particular GPU can do: the only trusted number is one measured on the machine in front of you, and a software renderer is named as such.
  */

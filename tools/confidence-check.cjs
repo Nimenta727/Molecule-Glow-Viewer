@@ -1,4 +1,4 @@
-// Real-browser check of residue colouring and predicted structures (docs/PLUGIN_ROADMAP.md A1). The AlphaFold database is not reachable from here, so the "predicted" file is SYNTHETIC: real alpha-carbon
+// Real-browser check of residue colouring and predicted structures (docs/PLUGINS.md A1). The AlphaFold database is not reachable from here, so the "predicted" file is SYNTHETIC: real alpha-carbon
 // coordinates of E. coli adenylate kinase (4AKE chain A) written as an mmCIF that declares a pLDDT quality metric, with an invented confidence per residue (very low 1-20, confident 21-60, very high 61-150,
 // low 151-190, confident after). What is checked is the software: the file is recognised as predicted, "confidence" colours the four bands, a selection rule colours exactly its residues, an experimental
 // structure refuses "confidence", and nothing is left behind. It says nothing about any real prediction.

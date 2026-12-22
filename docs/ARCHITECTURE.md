@@ -1,125 +1,196 @@
-# 代码结构、当前现状与后续拆分方案
+# 架构与约定
 
-核对日期：2026-11-19；代码基线：759102f。本文描述当前代码及目标边界，执行编号只在 [ROADMAP](ROADMAP.md) 维护。历史版本见 [修订前快照](history/2026-11-19-before-authoring-priority/README.md)，历史决策综合见 [沿革总结](history/EVOLUTION_SUMMARY.md)。本次仅整理文档与执行契约，没有完成新的功能迁移。
+第 2–7 节和第 10 节的编号与旧文件 `CONTRACT_4.3.0.md` 一致。代码注释里若仍写着 `CONTRACT_4.3.0 §N`，就是指本页第 N 节。
 
-## 1. 产品目标与优先级
-
-**先实现软件制作基底，再将 经典版已有功能按功能拆成专用插件，最后扩展新增科研插件。** 专用插件包括分子表示、构象运动、粒子/流、反应/区室、序列过程、拆装、教学讲解等，不限于科研分析；“专用”指领域工具，不指给某个蛋白或作品单写一个播放器。
-
-| 对象 | 职责 | 示例 |
-|---|---|---|
-| 主体/制作基底 | 文档与资源状态、对象/选择、编辑操作、时间轴、播放、工程保存、能力宿主与工具接线 | Viewer、Studio、Core、Schema |
-| 功能插件 | 针对明确输入提供可复用制作/模拟/分析功能；输出数据与状态 | 构象插值、轴旋转、粒子路径、反应网络、测量 |
-| 资源 | 可复用原始材料及来源，不含作品剧情 | 蛋白质 PDB/mmCIF、复合体、配体、实验构象 |
-| 作品 | 资源实例＋工具配置＋动画/模拟规则＋讲解/结果 | 线粒体呼吸链、ATP 教学、KcsA 实验、全细胞展示 |
-
-工坊划分**资源区、作品区**；功能插件由宿主管理，不能以工坊作品中的脚本安装。作者流程：导入/选择资源 → 放入工程成为实例 → 选用功能工具 → 配置并预览 → 保存可编辑工程 → 导出/分享作品。新作品应复用已有工具；有真实算法缺口才扩充功能插件。
-
-## 2. 当前仓库真实结构
-
-| 当前路径 | 现有职责 | 现状与限制 |
-|---|---|---|
-| `src/` | Claude 经典实现：结构、表示、UI、过程、区室、API、场景包与工坊 | 科学功能基线和回退入口；大量片段共享作用域，并非现成独立插件 |
-| `tools/build.mjs`、`web/` | 将经典源码构建为单文件；经典工作台 | web 为生成产物，不在此另写一份功能 |
-| `apps/viewer-web/` | 新 Viewer；导入/加载、导航、结构面板、命令、播放器协调 | 已局部拆出 scene-io、mechanism-runtime、navigation 等；main 仍协调多种业务 |
-| `apps/studio-web/` | 制作界面：多场景、对象变换、关键帧、证据/讲解、镜头书签、保存/导出 | 有通用制作基础，完整的分子工具配置与资源复用流程未贯通 |
-| `packages/core/` | 场景文档、事务命令、撤销/重做、时间轴、生命周期 | 复用既有状态；不能另建插件私有的平行场景文档 |
-| `packages/schema/` | scene/project/ZIP 格式、资源引用、依赖、证据、哈希与安全校验 | 已有 file/external/primitive 资产与 v2 包；不等于已有独立工坊资源库 |
-| `packages/plugin-host/` | 应用提供的受信模块注册、版本/依赖、激活/卸载、生命周期 | 有 importer/representation/service/player/panel；完整沙箱和通用作者工具协议尚未完成 |
-| `packages/render-three/` | 新版 Three.js 视口及讲解覆盖层；`ink-style.mjs` 为主体内置默认画风 `core.ink`（白底墨线，移植自经典 InkPass） | 与经典渲染仍两套并存；画风只改表现、不碰场景数据；发光黑底等其他画风后续做成光影包（尚未实现） |
-| `packages/studio-editor/` | 编辑会话、场景与工程往返、资源处理 | 需扩充工具配置与作品状态的可编辑往返 |
-| `packages/legacy-compat/` | v1 声明、来源与兼容数据迁移 | 静态结构可恢复不代表所有动态行为可用 |
-| `plugins/structure/` | 解析、组装体、表示、叠合、密度/功能预览 | 可复用基础已存在；导入、表示与分析边界仍可细分，先提取接口再迁目录 |
-| `plugins/rcsb/` | 结构来源与下载 | 属于资源导入能力，不是蛋白内容 |
-| `plugins/{atp-synthase,kcsa,adenylate-kinase}/` | 三个专用播放器及相应参数、结构/算法、科学卡 | **过渡实现**，工具能力与内容混合，不能视为最终插件分类 |
-| `plugins/mechanism-catalog.mjs` | 旧过程/构象到受信播放器的适配 | 迁移期兼容入口；后续改为能力依赖和作品数据，保留旧 ID 映射 |
-| `workshop/`、`src/pack/workshop.js` | 官方/社区场景、目录、投稿校验及经典浏览/订阅 | 现有 official/community 是来源分类；资源/作品是另一分类维度，目前未完成 |
-| `desktop/` | Electron Shell、入口、受限缓存、协议/授权、打包 | 默认经典，菜单进入新 Viewer/Studio；实际 EXE 回归已建立 |
-| `skill/` | 作者/AI 指导与经典 HTML 配套资产 | 仓库说明应跟随当前边界；已发布 ZIP 是固定版本，不能冒称含后续文档或代码 |
+## 1. 总览
 
 ```text
-经典：src/ → build → web/ → 桌面经典入口 / Skill 经典资产
-新版：Viewer / Studio → Core + Schema + 编辑会话 + 渲染 + 受信功能宿主
-当前：catalog → ATP / KcsA / AdK 专用实现（仍混有内容）
-目标：作者工具 → 可复用能力 → 作品配置 → 原始资源及其实例
-工坊目标：资源区（原料） + 作品区（成果）；官方/社区是各区来源标签
+经典版   src/ ──tools/build.mjs──▶ web/index.html ──▶ 桌面默认入口、Skill 资产
+新平台   apps/viewer-web  apps/studio-web
+            │
+            ▼
+         packages/（文档、格式、插件宿主、渲染、编辑）
+            │
+            ▼
+         plugins/（结构、运动、模拟、机制、工坊、数据源）
+桌面     desktop/  用 Electron 装下以上三个入口
 ```
 
-## 3. 已交付与尚未完成
+| 目录 | 职责 |
+|---|---|
+| `src/`、`web/` | 经典版源码与生成的单文件网页。只改 `src/` |
+| `apps/viewer-web/` | 新 Viewer：载入、界面、命令、播放器接线 |
+| `apps/studio-web/` | Studio：制作界面、AI 命令接口 |
+| `packages/core/` | 场景文档、可撤销的命令、时间线、生命周期 |
+| `packages/schema/` | 场景、工程、资源、复合体的格式与校验，打包与升级 |
+| `packages/plugin-host/` | 插件注册、工具描述、Studio 面板规矩 |
+| `packages/render-three/` | Three.js 视口、墨线与光影、实例化、剖切 |
+| `packages/studio-editor/` | 编辑会话、工程读写、草稿恢复 |
+| `packages/legacy-compat/` | 旧版 `.glow` v1 的迁移 |
+| `plugins/` | 官方插件与工具，见 [PLUGINS](PLUGINS.md) |
+| `workshop/` | 工坊的场景包、目录和校验脚本 |
+| `skill/` | 给人和 AI 的制作指南，附经典版网页 |
 
-- 经典大量功能仍保留；新版已有 PDB/mmCIF/RCSB/组装体、五种表示、基础选择/接触、v2 保存、ATP/KcsA/AdK 部分机制和 Studio 通用制作能力。具体范围见 [现有功能](CURRENT_FEATURES.md)。
-- 4.0 打包/实际 EXE、4.1 指定安全问题、4.2 对照基础已按当时范围交付；不代表完整科学/视觉等价。Desktop/Skill 0.5.0 构建源为 20cf079，145 项 Node 测试及选定 EXE/安全用例通过，见 [发行记录](history/validation/desktop-v0.5.0.json)；0.6.0 由 desktop-release 工作流在同一标签提交上构建并通过全部闸门后发布，身份见该 Release 的 release-manifest.json。文档修订没有重跑所有科学/GUI 用例。
-- 当前仍有经典与新版的解析/表示/模拟双实现、播放器内容耦合、完整选择/API/工作台缺口；资源区、作品区、通用工具制作路径和完整隔离尚待实现。
-- 15 个旧包的数据合法性、结构兼容与其完整动态语义分开验收。能够打开经典版也不能替代新版制作功能验收。
+### 四种东西，不要混
 
-## 4. 制作基底先补什么
-
-| 基底能力 | 复用位置 | 需补齐的契约/流程 |
+| | 是什么 | 例子 |
 |---|---|---|
-| 资源身份与复用 | Schema assets、结构/RCSB 导入、资源 Map | 资源 ID/版本/哈希/来源/署名授权，原始数据与实例分离，多工程引用与离线副本策略 |
-| 可编辑工程 | studio-editor、Core store | 导入结构到场景树，创建多个实例，配置工具，撤销/重做，工程与作品往返不丢领域数据 |
-| 工具挂载 | plugin-host、Studio/Viewer 面板 | 声明输入/适用条件、参数/单位/验证、输出、依赖、生命周期；工具在作者界面可操作且有命令入口 |
-| 动画与运行状态 | timeline、现有 player 适配 | 区分动画轨道、模拟状态和渲染缓存；统一播放/暂停/步进/seek、种子/时钟与状态保存规则 |
-| 输出与重开 | archive、project-io、scene-io | 工程可继续编辑、作品可播放；保存资源确切字节/依赖版本、参数历史、时间、镜头与证据 |
-| 工坊最小路径 | 现有目录、校验、投稿 | 资源/作品分类和引用先贯通，再完善发布/检索；不等待最终视觉设计才验证功能 |
+| 资源 | 原始材料，带来源、哈希、授权，内容不可改 | 6ZPO 的 mmCIF |
+| 插件/工具 | 可复用的功能，是受信代码 | 两态构象工具 |
+| 作品 | 资源 + 工具配置 + 讲解，纯数据 | 呼吸链 |
+| 主体 | 装载、编辑、播放、保存以上内容 | Viewer、Studio |
 
-仅建立文档或重命名目录不算基底完成。至少验证“导入蛋白→保存资源→在作品创建实例→配置工具→预览→保存重开”，再用第二个结构/作品复用同一工具。
+需要新画面时，先用现有工具配置；只有缺少算法时才新增工具，不为某个蛋白写专用插件。
 
-## 5. Claude 历史功能如何按功能拆分
+### 文件格式
 
-以下是**候选能力边界，均为待拆分/迁移**；不表示同名目录已存在，也不要求每个表格行都必须成为独立包。独立发布/依赖/生命周期确有需要才拆物理包，共享算法保留单一来源。
+| 文件 | 内容 |
+|---|---|
+| `.glow` v1 | 经典版场景，单个 JSON，见 [SCHEMA](../workshop/SCHEMA.md) |
+| `.glow` v2/v3 | 新平台场景，ZIP：`manifest.json`、`scene.json`、`assets/` |
+| `.glow-project` | Studio 工程，可含多个场景，内嵌资源 |
+| `.glowtpl` | 蛋白质模板：原文件加来源与授权 |
 
-| 功能组 | 当前经典来源 / 新版复用点 | 提取出的能力 | 留在资源/作品中的内容 |
-|---|---|---|---|
-| 导入与结构表示 | `src/data/`、`src/repr/`；structure/rcsb | 解析/组装体、团块/cartoon/简化/插画、配体球棍/键级、剖切与着色 | accession、链选择、材料/配色配置、构图 |
-| 选择与结构操作 | `src/derived/selection*.js`、`src/ui/take-apart.js`、`src/api/` | 完整选择集/表达式、序列映射、拆装、实例/子单元操作 | 被选对象、拆装步骤、镜头和说明 |
-| 构象与对象运动 | `src/derived/geometry.js`、`src/sim/anim-runner.js`；alignment、AdK/ATP | 拟合/对应、构象插值、轴旋转、路径/联动及时间控制 | 两端构象、域/轴/锚点、速率、动作编排 |
-| 粒子与流 | `src/sim/motion-kit.js`、各过程粒子代码 | 粒子池、命名、布朗/路径、避障、定向流、显示缩放 | 物种、粒子名称、路径端点、颜色、浓度/数量 |
-| 数据反应与区室 | `src/sim/data-anim.js`、`cell-kinetics.js` | compartments/species/pools/flows/reactions、计量、事件、浓度/pH/电位与守恒 | 反应式/网络、区室几何、初始量、边界条件、参数单位 |
-| 门控与随机过程 | KcsA kinetics、`src/sim/processes/kcsa.js` | 可配置门控状态、动力学/阻断输入、通量、可复验 RNG/时钟 | 通道结构、速率模型选择及参数、离子/阻断剂配置 |
-| 序列/状态过程 | `src/sim/processes/translation.js`、translation-constants | 顺序/随机事件、状态转换、序列驱动动作、药物/浓度响应接口 | 序列、tRNA/核糖体资源、步骤文案与实验条件 |
-| 环境与多站组合 | membrane、crowding、cell-corner、whole-cell | 膜/拥挤环境、区室可视化、多过程隔离、跨尺度实例导航 | 细胞布局、尺度层级、成员资源与过程组合 |
-| 讲解与观测 | evidence、labels、energy-strip、controls | 字幕/步骤、证据、命名标签、计数/曲线/能量条、镜头书签 | 教学剧情、引用、图例、特定曲线和能量步骤配置 |
-| 历史已有结构分析 | pocket、tunnel、ligand-focus、measure、sequence-bar | 经典测量/接触/口袋/界面、域测量、定膜和功能位点等 | 被分析资源/选择、参数、结果和解释 |
+容量上限：整包 128 MB，单个资源 32 MiB，场景 JSON 2 MB，256 个条目。
 
-**历史已有的分析能力属于经典功能恢复，不被移到最后等待。** 后置的是新增科研方法、外部研究数据库/专业软件集成以及新的专业判断工具；其内容待经典能力与制作闭环通过后另行定义，当前不承诺某个新科研算法已经存在。
+## 2. 资源
 
-### 现有三个专用实现怎样拆
+实现：`packages/schema/resource.mjs`、`export-policy.mjs`。
 
-| 现有实现 | 先保留的能力/证据 | 拆分方向 |
+- 用 `{ id, version, sha256 }` 引用。同一 ID 内容变了必须升版本。
+- 变换、分析、播放都不得改写资源字节。
+- 哈希不符就拒绝打开并说明，不自动修复。
+- 类型有结构、预测结构（必须标“预测”）、密度图等。
+- 授权不明的资源只能引用，不能嵌入发布的包。导出发布包时，可公开取得的资源改成带哈希的引用；没有来源的会阻止导出。
+
+## 3. 工具
+
+实现：`packages/plugin-host/tool-descriptor.mjs`、`tool-model.mjs`。插件激活时调用 `context.registerTool(id, descriptor)`。
+
+| 描述符字段 | 作用 |
+|---|---|
+| `version`、`title`、`audience` | 精确版本；`view` 给 Viewer，`author` 给 Studio |
+| `runtime` | `layer-v1`：画在结构上的一层；`player-v1`：自带时钟的播放器 |
+| `parameters` | 运行时控件，带类型、范围、默认值 |
+| `author` | 默认配置、字段列表、校验函数、预设 |
+| `inputs` | 适用条件与需要绑定的对象角色 |
+| `outputs`、`dependencies` | 产出与依赖 |
+| `model.assumptions` | 模型假设，会显示在证据里 |
+| `aliases` | 旧 ID |
+
+规则：
+- 工具里不写死 PDB 编号、链名、残基范围和讲解文字，这些属于作品配置。
+- 校验失败要指出是哪一处，不能静默丢弃。
+- 停用或缺少工具时，保留配置并说明，不降级成静态画面。
+
+工具按功能族放在 `plugins/structure`、`plugins/motion`、`plugins/simulation` 里。
+
+## 4. 作品
+
+作品就是场景文档（`schemaVersion: 3`），没有单独的格式。
+
+```jsonc
+"tools": [{
+  "id": "inst.1",
+  "tool": { "id": "org.glow.tool.conformation-pair", "version": "1.0.0" },
+  "config": { },                      // 由该工具自己校验
+  "bindings": { "protein": ["node-id"] },
+  "state": { }                        // 工具保存的运行状态
+}],
+"resources": [ ]
+```
+
+- 绑定用节点 ID。没有绑定时工具可以按名称给建议，并把结果写回作品。
+- 已保存的 `presentation.navigation` 优先于工具配置里的步骤文字。
+- 颜色、样式、表面、标注、光影等查看规则存在结构文件的 `provenance.viewerState`，用命令写，不要手造。
+- `publication` 保存作者、授权、版本和派生来源。
+
+## 5. 状态归谁管
+
+| 状态 | 归属 | 保存 |
 |---|---|---|
-| ATP 合酶 | 转子/β 构象、粒子、计数、保存/确定性及现有科学卡 | 旋转/构象/粒子/计量能力进入功能工具；6ZPO、链分组/轴、膜布局、8 H⁺/3 ATP 参数与剧情进入资源和作品；保留模型适用条件与计数语义差异 |
-| KcsA | 五结构准备、门控速率、阻断/通量及科学卡 | 通用准备/构象与门控、区室/粒子/曲线能力分离；具体通道结构、E71A/WT 说明、模型参数和离子条件进入作品；专门数学模型可作为有适用范围的算法策略，不能退化成只按蛋白名分发作品 |
-| AdK | CORE 叠合、两态插值、域测量及科学卡 | 提取对应/拟合/插值/域测量；4AKE/1AKE、CORE/NMP/LID 选择、Ap5A 和剧情归资源/作品；反应示例由数据反应工具承担，两态开合不冒称催化动力学 |
+| 资源字节 | 资源 | 是，不可变 |
+| 节点、变换、关键帧 | Core 文档 | 是，可撤销 |
+| 工具配置 | `tools[].config` | 是，可撤销 |
+| 播放时间、种子、参数历史 | `tools[].state` | 是，可重放 |
+| 网格、粒子位置 | 渲染层 | 否 |
 
-不是删掉领域科学模型并用普通关键帧替代。无法纯数据表达的有效算法继续以受信功能代码实现；作品仅选择并配置该能力，不携带脚本。
+单位：场景坐标是米，分子坐标和测量是 Å，换算要写明。演示时间和模拟时间分开记录。同一种子和同一参数历史必须得到同样的结果。
 
-## 6. 拆分方法与兼容门槛
+## 6. 生命周期与失败
 
-1. 为每项能力登记经典来源、现有新版实现、目标输入/输出、内容字段、状态所有权、依赖和已有测试，维护 [重复实现表](DUPLICATION_MAP.md)。
-2. 先补稳定接口和适配层，沿用 Core/Schema/编辑会话；模型准备、运行与渲染输出分开，不能复制第三套解析/科学模型。
-3. 把结构编号、布局、选区、参数、镜头/讲解抽为资源与作品数据；能力暴露可配置工具，默认示例可保留。
-4. 兼容旧 process/player ID，转换到能力与作品配置；不能因为新 ID 导致旧包静默变成静态预览。缺能力说明准确，原文件保留。
-5. 对照同结构/参数、单位、计量、RNG/时钟、事件、构象、保存重开、取消/释放；差异保持待验收。再验证第二个适用输入复用，证明工具不只服务一个预设。
-6. 逐项切换目录与调用方，删除已被替代的新版重复代码；经典保留到足够证据且获明确迁移决策，最终全面前端/视觉收尾沿用交接。
+顺序：准备 → 创建 → 播放/跳转 → 保存 → 释放。准备阶段先暂存，全部就绪后一次写入场景；取消或失败不能留下一半。
 
-资源来源卡、插件方法/假设卡、作品条件/解释分层保存；现有科学卡先保留映射，不能因搬字段丢掉物种、突变体、单位或模型限制。
+| 情形 | 要求 |
+|---|---|
+| 资源缺失或离线 | 作品照常打开，标出缺了什么 |
+| 哈希不符 | 拒绝该资源，保留原文件 |
+| 工具缺失或版本不符 | 保留配置，说明缺哪个工具 |
+| 结构不适用 | 报出具体原因，不污染作品 |
+| 参数越界 | 拒绝，状态不变 |
+| 取消、停用、换场景 | 释放全部资源和监听器 |
 
-## 7. 状态与安全边界
+## 7. 旧包与旧播放器
 
-原始资源字节不可被实例变换或分析覆盖；作品引用确切资源版本/哈希，既可引用也可按授权带离线副本。场景坐标单位沿用 Schema 的米；原始分子坐标和测量的 Å 换算必须显式，模拟时间与演示时间不可混用。导入任意结构不会自动得到正确生物机制。
+- `plugins/mechanism-catalog.mjs` 把旧包的过程名映射到工具，并在打开时补上默认配置。
+- `org.glow.legacy-process.*` 是旧 ID，作为别名保留；新作品写 `org.glow.tool.*`。
+- ATP 合酶、KcsA、腺苷酸激酶三个播放器仍是 `player-v1`。结构编号、残基范围、文案已移进各自的 `config.mjs`，算法留在代码里。
+- 场景 v2 打开时自动升级到 v3，只增不删；v2 软件打不开 v3。
 
-工具只通过宿主/编辑命令提交可持久化数据；模拟私有运行状态要可序列化、可释放，GPU 网格不是第二份业务事实源。分析结果保存方法/版本/参数、资源哈希、单位、误差/限制，不篡改原结构。网络、外部程序与敏感读取沿用权限控制。
+## 8. 构象状态机
 
-工坊数据不执行 JavaScript；精确插件版本/能力缺失时给出诊断。当前宿主只是受信模块管理，不能宣传已完成任意第三方插件隔离；完整沙箱单独验收。
+实现：`plugins/motion/conformation-machine.mjs`（时间）和 `conformation-set.mjs`（形状）。ATP 合酶和腺苷酸激酶使用它。
 
-## 8. 本轮与后续交付界限
+状态机回答“循环走到哪一步、结构在哪两个状态之间、走了多远、数了几圈”。它由一个相位时钟和一种剖面组成。改变速度等控制量会记入日程，并作废之后的记录，所以回放总能得到同一段历史。
 
-本轮只交付当前结构/现状、历史总结、功能拆分矩阵与修订计划。旧叙述归 history，routine 不动；machine parity 和科学证据保持可追溯。后续按 [ROADMAP](ROADMAP.md) 实现制作基底、经典功能插件、作者/工坊闭环，随后做新增科研插件。任何文档中的“目标/候选/待做”都不是现有功能声明。
+| 剖面 | 用于 | 主要参数 |
+|---|---|---|
+| `rotary` | 周期转动，如 F1Fo | `speed`、`stageAt`（4 个递增分界）、`morph {start, span}`、`stepPhases`（5 个） |
+| `oscillating` | 两态往复，如腺苷酸激酶 | `rate`、`lo`、`span`、`stages {low, high}` |
 
-## 9. 0.9.0 增补的结构（2026-11-22）
+构象集给出每个状态的残基坐标：`cyclicStates` 用于几个相同亚基轮流换形状，`twoStateTargets` 用于一条链的开和合。再由 `displaceVertices` 移动画面。
 
-- `plugins/structure/`：`look.mjs`（按选择的颜色与样式规则）、`annotations.mjs` + `annotation-draw.mjs`（测量、标签、原子级连线）、`molecular-surface.mjs` + `surface-draw.mjs`（高斯分子表面与简化库仑）、`interactions.mjs`/`contacts.mjs`（相互作用与接触）、`composition.mjs`、`secondary.mjs`、`superposition.mjs`，以及 `panels/*.mjs`（五个 Studio 面板）。
-- `packages/plugin-host/panels.mjs`：面板注册与五扇受检查的门（`applyLook`、`annotate`、`addEvidence`、`placePart`、`setData`）；`apps/studio-web/panel-host.mjs` 是“分析”页的宿主。
-- `packages/schema/camera-track.mjs`：镜头关键帧的缓入缓出，Studio 与 Viewer 共用；`packages/studio-editor/add-structure.mjs`：一个场景放多个结构。
-- 这些规则都存在结构文件的 `provenance.viewerState`（`colors`、`styles`、`surfaces`、`measures`、`labels`、`bonds`、`plugins`、`camera`…），Studio 用 `setViewerState` 命令写，Viewer 读同一处。
+接入新机制：选剖面并写常数 → 说明哪些链、怎么编号、哪部分作参考 → 把快照与几何合在一起。
+
+限制：一台状态机只有一个相位；最长 120 示意秒，日程最多 1000 条。
+
+## 9. 两套实现并存
+
+迁移期间经典版是行为基线。改某个功能前，先找到两边的位置，不要写第三份。
+
+| 功能 | 经典 | 新平台 |
+|---|---|---|
+| 下载与解析 | `src/data/` | `plugins/rcsb`、`plugins/structure/parser.mjs` |
+| 选择语言 | `src/derived/selection-language.js` | `plugins/structure/selection.mjs` |
+| 表示与表面 | `src/repr/` | `plugins/structure/representation.mjs`、`cartoon-mesh.mjs` |
+| 渲染 | `src/view/` | `packages/render-three/` |
+| 粒子与路径 | `src/sim/motion-kit.js` | `plugins/motion/` |
+| 数据动画、动力学 | `src/sim/data-anim.js`、`cell-kinetics.js` | `plugins/simulation/` |
+| 机制过程 | `src/sim/processes/` | `plugins/{atp-synthase,kcsa,adenylate-kinase}`、`plugins/simulation/works` |
+| 场景包 | `src/pack/` | `packages/schema`、`packages/legacy-compat` |
+| 命令接口 | `src/api/` | `apps/viewer-web/command-api.mjs`、`viewer-commands.mjs` |
+| 嵌入授权 | `src/api/embed-permissions.js`（两边共用） | 同左 |
+
+是否等价看 [feature-parity.json](feature-parity.json) 和 [parity](parity/README.md)，不要凭印象判断。
+
+## 10. 前端分工
+
+- Studio 负责制作，工具面板由描述符生成；Viewer 只挂 `view` 类工具。
+- 分析功能做成面板（`packages/plugin-host/panels.mjs`）。面板只读结构，只能通过 `applyLook`、`annotate`、`addEvidence`、`placePart`、`setData` 写回。面板记录的证据只能是“推导”或“建模”，并写明方法。
+- 默认画风是白底墨线。光影包只改外观，不改坐标和结论。
+
+## 11. 安全边界
+
+- 场景包和工坊内容不执行代码。显示包里的文字一律转义。
+- 插件是随应用发布的受信代码，没有沙箱。
+- 桌面版开启上下文隔离和沙箱，关闭 Node 集成；导航只允许自己的页面，外链交给系统浏览器。
+- 网页嵌入要用户授权，见 [VIEWER_COMMAND_API](VIEWER_COMMAND_API.md)。
+- 尚缺内容安全策略和完整的网络白名单，见 [STATUS](STATUS.md)。
+
+## 12. 改代码时
+
+1. `web/`、`skill/assets/`、`desktop/app/`、工坊各 `index.json` 是生成物，不要手改。
+2. 迁移经典功能：先写纯逻辑，再写 `tools/<名>-parity.mjs` 让经典代码原样运行并逐项比较，最后接界面。
+3. 有意与经典不同的地方写进模块 README。
+4. 被 `docs/parity/numerical-baseline.json` 记录哈希的源码，改动后（包括注释）要用真实结构重跑基线。
+5. 大数组用循环，不用展开参数。

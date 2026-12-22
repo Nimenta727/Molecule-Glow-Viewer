@@ -8,7 +8,7 @@
   {
    "id": "org.glow.plugin.assembly",
    "file": "plugins/packages/assembly.json",
-   "sha256": "974a570dd59e37fe8ba85638078231f39bfe544281b171d885a4a3d28979abef",
+   "sha256": "75803032da135d942266a835c413cad42c52015cdcd355ca2fb390755b61e1ab",
    "manifest": {
     "format": "glow-plugin",
     "schemaVersion": 1,
@@ -70,7 +70,7 @@
     "license": "Apache-2.0",
     "author": "Molecule Glow 官方",
     "docs": [
-     "docs/history/routine/2026-11-21-assembly-compose.md"
+     "docs/PLUGINS.md"
     ],
     "tags": [
      "装配",
@@ -81,7 +81,7 @@
   {
    "id": "org.glow.plugin.binding",
    "file": "plugins/packages/binding.json",
-   "sha256": "94582de8c32339c91e25f6a61d9ef6513b18a05c0afe1aa8e1628c4c449b9e0c",
+   "sha256": "fa7619645acef358579d7bc8ea2f8a7823cd3b95a39498f3ed003d9a36ccc06c",
    "manifest": {
     "format": "glow-plugin",
     "schemaVersion": 1,
@@ -137,7 +137,7 @@
     "license": "Apache-2.0",
     "author": "Molecule Glow 官方",
     "docs": [
-     "docs/history/routine/2026-11-21-binding.md"
+     "docs/PLUGINS.md"
     ],
     "tags": [
      "结合",
@@ -148,7 +148,7 @@
   {
    "id": "org.glow.plugin.bond-details",
    "file": "plugins/packages/bond-details.json",
-   "sha256": "2d7a1104ab447f1c99b1011c46ec112c2dd05cbce980518b7a7c4f152a4fd61d",
+   "sha256": "c5e3e4aa43183f705e8b45f68e1719e370a3f0220e063580647a75e86c31a1e5",
    "manifest": {
     "format": "glow-plugin",
     "schemaVersion": 1,
@@ -216,7 +216,7 @@
     "license": "Apache-2.0",
     "author": "Molecule Glow 官方",
     "docs": [
-     "docs/routine/2026-11-23-view-panel-and-navigation.md"
+     "docs/PLUGINS.md"
     ],
     "tags": [
      "氢键",
@@ -228,7 +228,7 @@
   {
    "id": "org.glow.plugin.complex-records",
    "file": "plugins/packages/complex-records.json",
-   "sha256": "7999b6e4b38cbf50ee36f8f77f16ddf9481bfd4d8024fb740b6e3a3469c8e4de",
+   "sha256": "57e92df54f7af7cd23c4f18f843183dc45768e39b71099613b60a5e33715e156",
    "manifest": {
     "format": "glow-plugin",
     "schemaVersion": 1,
@@ -298,7 +298,7 @@
     "license": "Apache-2.0",
     "author": "Molecule Glow 官方",
     "docs": [
-     "docs/history/routine/2026-11-21-complex-record.md"
+     "docs/PLUGINS.md"
     ],
     "tags": [
      "装配",
@@ -309,7 +309,7 @@
   {
    "id": "org.glow.plugin.composition-planner",
    "file": "plugins/packages/composition-planner.json",
-   "sha256": "25e4ec249db51aefb7cf9a0113c070af4846c5e786c5110bc766525ecf6b535c",
+   "sha256": "a14cfee3db30bc5f1aa904d4bd6bf25d0a7ce724fbb3cb47fe40f0710e238314",
    "manifest": {
     "format": "glow-plugin",
     "schemaVersion": 1,
@@ -368,7 +368,7 @@
     "license": "Apache-2.0",
     "author": "Molecule Glow 官方",
     "docs": [
-     "docs/history/routine/2026-11-21-placement.md"
+     "docs/PLUGINS.md"
     ],
     "tags": [
      "细胞器",
@@ -379,7 +379,7 @@
   {
    "id": "org.glow.plugin.data-sources",
    "file": "plugins/packages/data-sources.json",
-   "sha256": "fc58d0fffbd821bc65b22a41ad88023acbbdd8fc9e8bf256d2e373f6d2b6e68a",
+   "sha256": "081da4d88a63027893b9f61d2807d954f2ed7d095753bc4d5b74f7a13f725e62",
    "manifest": {
     "format": "glow-plugin",
     "schemaVersion": 1,
@@ -447,7 +447,7 @@
     "license": "Apache-2.0",
     "author": "Molecule Glow 官方",
     "docs": [
-     "docs/history/routine/2026-11-21-data-sources.md"
+     "docs/PLUGINS.md"
     ],
     "tags": [
      "数据源",
@@ -458,7 +458,7 @@
   {
    "id": "org.glow.plugin.density-maps",
    "file": "plugins/packages/density-maps.json",
-   "sha256": "8d4740cc427a37084af9ac98585ee917ac2374edccdb2f10b26fffadaa18780f",
+   "sha256": "5d93d8f2a18650caa5cc8fbb75838d06ea85b666137df16ab33c98a8ed774d34",
    "manifest": {
     "format": "glow-plugin",
     "schemaVersion": 1,
@@ -531,7 +531,7 @@
     "license": "Apache-2.0",
     "author": "Molecule Glow 官方",
     "docs": [
-     "docs/history/routine/2026-11-21-density-maps.md"
+     "docs/PLUGINS.md"
     ],
     "tags": [
      "冷冻电镜",
@@ -542,7 +542,7 @@
   {
    "id": "org.glow.plugin.filament",
    "file": "plugins/packages/filament.json",
-   "sha256": "ac2336b61dd2166a09e7d0a02c0163f12cf402330cceb4dcc90a0fdcd22cfe15",
+   "sha256": "e2f027d0b743f85632c04cff6525b67227cd2b26b13a3f93eeb812da2e96f625",
    "manifest": {
     "format": "glow-plugin",
     "schemaVersion": 1,
@@ -605,7 +605,7 @@
     "license": "Apache-2.0",
     "author": "Molecule Glow 官方",
     "docs": [
-     "docs/history/routine/2026-11-21-process-models.md"
+     "docs/PLUGINS.md"
     ],
     "tags": [
      "过程",
@@ -616,7 +616,7 @@
   {
    "id": "org.glow.plugin.hardware-budget",
    "file": "plugins/packages/hardware-budget.json",
-   "sha256": "18c8673840394e2aabd590eb9c42763093d0d02faf52ffdd33df100d60aff1cb",
+   "sha256": "efac6b0b4fbad83c01271d257fba3690cc1b555e8850781880d2dabacc418e11",
    "manifest": {
     "format": "glow-plugin",
     "schemaVersion": 1,
@@ -683,7 +683,7 @@
     "license": "Apache-2.0",
     "author": "Molecule Glow 官方",
     "docs": [
-     "docs/history/routine/2026-11-21-hardware-budget.md"
+     "docs/PLUGINS.md"
     ],
     "tags": [
      "性能",
@@ -694,7 +694,7 @@
   {
    "id": "org.glow.plugin.instancing",
    "file": "plugins/packages/instancing.json",
-   "sha256": "336c8d7b440fbe29f4acb1d0019a23815872579e451d37ba7b25d7ea5b01da1a",
+   "sha256": "89618b5dee49645f5f169df33673e2aab63ee9621fe5bdcd11f82937213c01ee",
    "manifest": {
     "format": "glow-plugin",
     "schemaVersion": 1,
@@ -779,7 +779,7 @@
     "license": "Apache-2.0",
     "author": "Molecule Glow 官方",
     "docs": [
-     "docs/history/routine/2026-11-21-instancing-lod.md"
+     "docs/PLUGINS.md"
     ],
     "tags": [
      "性能",
@@ -790,7 +790,7 @@
   {
    "id": "org.glow.plugin.interaction-evidence",
    "file": "plugins/packages/interaction-evidence.json",
-   "sha256": "78412565c04d820fef6a19c51dc26cb4fc86fd03c4516fe222f10c7f95d00760",
+   "sha256": "509e22d95d9dbb569c08430af7ab80adc76d993dda88537d5ad577971d4b31c7",
    "manifest": {
     "format": "glow-plugin",
     "schemaVersion": 1,
@@ -852,7 +852,7 @@
     "license": "Apache-2.0",
     "author": "Molecule Glow 官方",
     "docs": [
-     "docs/history/routine/2026-11-21-interaction-evidence.md"
+     "docs/PLUGINS.md"
     ],
     "tags": [
      "相互作用"
@@ -862,7 +862,7 @@
   {
    "id": "org.glow.plugin.interface-contacts",
    "file": "plugins/packages/interface-contacts.json",
-   "sha256": "acf0763cabf8d970f727ffa3bd962abec0dc5b5fc6e6e3248e81fdfb8738e47d",
+   "sha256": "350a4be2d0c91074fb4bc857b3ec2a2642d6b598f8cedeb0264508a18632dbc5",
    "manifest": {
     "format": "glow-plugin",
     "schemaVersion": 1,
@@ -941,7 +941,7 @@
     "license": "Apache-2.0",
     "author": "Molecule Glow 官方",
     "docs": [
-     "docs/routine/2026-11-22-authoring-core.md"
+     "docs/PLUGINS.md"
     ],
     "tags": [
      "相互作用",
@@ -952,7 +952,7 @@
   {
    "id": "org.glow.plugin.look-packs",
    "file": "plugins/packages/look-packs.json",
-   "sha256": "e0c04cace871c5464db1750cf04a818cfbbcc112280a802925801eda6d28ba32",
+   "sha256": "69ceead7e3c30cfe2778c8c776ae8ef712e4786143cb3d15e86515d466369545",
    "manifest": {
     "format": "glow-plugin",
     "schemaVersion": 1,
@@ -1024,7 +1024,7 @@
     "license": "Apache-2.0",
     "author": "Molecule Glow 官方",
     "docs": [
-     "docs/routine/2026-11-22-ai-interface-and-look-packs.md"
+     "docs/PLUGINS.md"
     ],
     "tags": [
      "光影",
@@ -1036,7 +1036,7 @@
   {
    "id": "org.glow.plugin.membrane-builder",
    "file": "plugins/packages/membrane-builder.json",
-   "sha256": "d31bbad04a2a3eeccc0fc9bfc64549b6f47f5b4dd78a34a396e02f422ed05d0c",
+   "sha256": "28c6bb05d952927c89f76e5fe1293a24fd3bafb42d801b3351c4d2abd73ce39b",
    "manifest": {
     "format": "glow-plugin",
     "schemaVersion": 1,
@@ -1105,7 +1105,7 @@
     "license": "Apache-2.0",
     "author": "Molecule Glow 官方",
     "docs": [
-     "docs/history/routine/2026-11-21-membrane-builder.md"
+     "docs/PLUGINS.md"
     ],
     "tags": [
      "膜"
@@ -1115,7 +1115,7 @@
   {
    "id": "org.glow.plugin.membrane-embedding",
    "file": "plugins/packages/membrane-embedding.json",
-   "sha256": "b9a1788beee84f205a243ef7ac487c5f5e23cc1d533f62da4af0330269edd0c8",
+   "sha256": "a47408626bc2b3fe71cf525045631374d9e0f94c26b589b1931b153ed3c336b2",
    "manifest": {
     "format": "glow-plugin",
     "schemaVersion": 1,
@@ -1179,7 +1179,7 @@
     "license": "Apache-2.0",
     "author": "Molecule Glow 官方",
     "docs": [
-     "docs/history/routine/2026-11-21-placement.md"
+     "docs/PLUGINS.md"
     ],
     "tags": [
      "膜",
@@ -1190,7 +1190,7 @@
   {
    "id": "org.glow.plugin.molecular-surface",
    "file": "plugins/packages/molecular-surface.json",
-   "sha256": "1acda9819c568dfd290d2417428362ad1366e8069494e7add0f63910f4a6873e",
+   "sha256": "3e35adbcac100265bc66a4ecf117c0849f86f8eb435b1c7c8c8b4e542b74aadc",
    "manifest": {
     "format": "glow-plugin",
     "schemaVersion": 1,
@@ -1255,7 +1255,7 @@
     "license": "Apache-2.0",
     "author": "Molecule Glow 官方",
     "docs": [
-     "docs/routine/2026-11-22-authoring-core.md"
+     "docs/PLUGINS.md"
     ],
     "tags": [
      "表面",
@@ -1266,7 +1266,7 @@
   {
    "id": "org.glow.plugin.motor",
    "file": "plugins/packages/motor.json",
-   "sha256": "dd15713e70434ee3406f322052f6b1c7bbb5344e6341106d93260592e2e12d87",
+   "sha256": "256b9bbaafc6bb1f4b0a426c2403029d38025d07e71dd4f599b3ee129229a060",
    "manifest": {
     "format": "glow-plugin",
     "schemaVersion": 1,
@@ -1329,7 +1329,7 @@
     "license": "Apache-2.0",
     "author": "Molecule Glow 官方",
     "docs": [
-     "docs/history/routine/2026-11-21-process-models.md"
+     "docs/PLUGINS.md"
     ],
     "tags": [
      "过程",
@@ -1340,7 +1340,7 @@
   {
    "id": "org.glow.plugin.predicted-structures",
    "file": "plugins/packages/predicted-structures.json",
-   "sha256": "c45fc655bb5db1cb9998739d38ef928a13167f0e2353f935f6b181032fa5d322",
+   "sha256": "38fb8fbdeb35febb715eeb7c8b5dab5b7fef9636577e2633cbb4d3b5a05fbbe3",
    "manifest": {
     "format": "glow-plugin",
     "schemaVersion": 1,
@@ -1417,7 +1417,7 @@
     "license": "Apache-2.0",
     "author": "Molecule Glow 官方",
     "docs": [
-     "docs/history/routine/2026-11-21-predicted-structures.md"
+     "docs/PLUGINS.md"
     ],
     "tags": [
      "资源",
@@ -1428,7 +1428,7 @@
   {
    "id": "org.glow.plugin.reaction-networks",
    "file": "plugins/packages/reaction-networks.json",
-   "sha256": "5c0862677795452abb2e8a941d3bed2f7127140ab4cce1a32912bcaaca918eac",
+   "sha256": "546fc8cfae65da92c83cc21e114c05179d5f149fc29ba7a95d822490bccfc2ac",
    "manifest": {
     "format": "glow-plugin",
     "schemaVersion": 1,
@@ -1491,7 +1491,7 @@
     "license": "Apache-2.0",
     "author": "Molecule Glow 官方",
     "docs": [
-     "docs/history/routine/2026-11-21-process-models.md"
+     "docs/PLUGINS.md"
     ],
     "tags": [
      "过程",
@@ -1502,7 +1502,7 @@
   {
    "id": "org.glow.plugin.residue-composition",
    "file": "plugins/packages/residue-composition.json",
-   "sha256": "87746021c38f6a7c7558b8312d84082ff5dfbd9109566489a9c2fa1a51225ead",
+   "sha256": "2f885bd62dea62584c1cb1788339c690b0f066736a32c3d17c58540b5dca1644",
    "manifest": {
     "format": "glow-plugin",
     "schemaVersion": 1,
@@ -1569,7 +1569,7 @@
     "license": "Apache-2.0",
     "author": "Molecule Glow 官方",
     "docs": [
-     "docs/routine/2026-11-22-authoring-core.md"
+     "docs/PLUGINS.md"
     ],
     "tags": [
      "组成",
@@ -1580,7 +1580,7 @@
   {
    "id": "org.glow.plugin.residue-labels",
    "file": "plugins/packages/residue-labels.json",
-   "sha256": "d075f87169a57c43fd6f0c678ad905654d25fb6fe4afde81efbbf9af2b3d7ce6",
+   "sha256": "c24e7aa6792e527842fb4f0b66feab5e1a3dc815ae48d19c1135ab31fdcfca0c",
    "manifest": {
     "format": "glow-plugin",
     "schemaVersion": 1,
@@ -1639,7 +1639,7 @@
     "license": "Apache-2.0",
     "author": "Molecule Glow 官方",
     "docs": [
-     "docs/routine/2026-11-23-view-panel-and-navigation.md"
+     "docs/PLUGINS.md"
     ],
     "tags": [
      "标签",
@@ -1650,7 +1650,7 @@
   {
    "id": "org.glow.plugin.residue-neighborhood",
    "file": "plugins/packages/residue-neighborhood.json",
-   "sha256": "2ee16e3183fa6072614020fbd8fed19351b367f6868c9c57ce70fcbbd00bd969",
+   "sha256": "96ee8294a3754d3c83af35971cb37f8f30392f3432cc350057616c32155a84a9",
    "manifest": {
     "format": "glow-plugin",
     "schemaVersion": 1,
@@ -1708,7 +1708,7 @@
     "license": "Apache-2.0",
     "author": "Molecule Glow 官方",
     "docs": [
-     "docs/routine/2026-11-23-view-panel-and-navigation.md"
+     "docs/PLUGINS.md"
     ],
     "tags": [
      "查看",
@@ -1720,7 +1720,7 @@
   {
    "id": "org.glow.plugin.sequence-structure",
    "file": "plugins/packages/sequence-structure.json",
-   "sha256": "0265459bdb7c3029cda98d8ac0c9c42b7993d049c8d13e07c426d247860f8e1a",
+   "sha256": "1290319cd1cac793e263030dd87556d90bba926d1d4353c1992afed87ffd08b0",
    "manifest": {
     "format": "glow-plugin",
     "schemaVersion": 1,
@@ -1782,7 +1782,7 @@
     "license": "Apache-2.0",
     "author": "Molecule Glow 官方",
     "docs": [
-     "docs/routine/2026-11-22-authoring-core.md"
+     "docs/PLUGINS.md"
     ],
     "tags": [
      "序列",
@@ -1793,7 +1793,7 @@
   {
    "id": "org.glow.plugin.structure-superposition",
    "file": "plugins/packages/structure-superposition.json",
-   "sha256": "244be7b61d5a4cdad67e4cda497e0067d5eff43505df139ba4b67ca3dd71c6f2",
+   "sha256": "e14aaace1fe86268ddc8ff66405011282ecba25fca9d4f8c1b2b63ef6c736485",
    "manifest": {
     "format": "glow-plugin",
     "schemaVersion": 1,
@@ -1859,7 +1859,7 @@
     "license": "Apache-2.0",
     "author": "Molecule Glow 官方",
     "docs": [
-     "docs/routine/2026-11-22-authoring-core.md"
+     "docs/PLUGINS.md"
     ],
     "tags": [
      "叠合",
@@ -1870,7 +1870,7 @@
   {
    "id": "org.glow.plugin.transporter",
    "file": "plugins/packages/transporter.json",
-   "sha256": "f501ce64c5d023fafe50e2d40b4f700b087ed5fa617dc3686527a9d5d4bde4f6",
+   "sha256": "008ae67331f4b323044252748f210248754404d6de0da68754e755c922185afd",
    "manifest": {
     "format": "glow-plugin",
     "schemaVersion": 1,
@@ -1933,7 +1933,7 @@
     "license": "Apache-2.0",
     "author": "Molecule Glow 官方",
     "docs": [
-     "docs/history/routine/2026-11-21-process-models.md"
+     "docs/PLUGINS.md"
     ],
     "tags": [
      "过程",
@@ -1944,7 +1944,7 @@
   {
    "id": "org.glow.plugin.volume-render",
    "file": "plugins/packages/volume-render.json",
-   "sha256": "11290d57f7dc4b637718bdc61a85491dc38434e9621b7604f0d01a4bf20b3767",
+   "sha256": "4e1fe0547a7d1c802b6d125547bd4e39d358bdb81ca093198f580a49f8d86648",
    "manifest": {
     "format": "glow-plugin",
     "schemaVersion": 1,
@@ -2006,7 +2006,7 @@
     "license": "Apache-2.0",
     "author": "Molecule Glow 官方",
     "docs": [
-     "docs/history/routine/2026-11-21-volume-render.md"
+     "docs/PLUGINS.md"
     ],
     "tags": [
      "体积",

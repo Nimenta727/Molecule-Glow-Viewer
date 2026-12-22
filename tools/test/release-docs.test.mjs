@@ -5,7 +5,7 @@ import path from 'node:path';
 import { checkDocs } from '../check-docs.mjs';
 import { packageSkill, verifySkill } from '../package-skill.mjs';
 import { ZipReader, ZipWriter, Uint8ArrayReader, Uint8ArrayWriter } from '@zip.js/zip.js';
-test('current documentation links resolve after historical archive',()=>{assert.deepEqual(checkDocs(),[]);});
+test('documentation links resolve',()=>{assert.deepEqual(checkDocs(),[]);});
 test('standalone Skill archive retains workbench target, references and source integrity',async()=>{
   const result=await packageSkill({allowDirty:true,output:'desktop/dist/skill-test.zip'});
   assert.equal(result.version,JSON.parse(fs.readFileSync('desktop/package.json','utf8')).version);

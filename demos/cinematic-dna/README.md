@@ -1,12 +1,22 @@
-# 电影感 DNA（原子填充画风试验）
+# 电影感 DNA（画风试验）
 
-参考的是科普动画里常见的画风：DNA 主链红色、碱基米白、蛋白紫色，暗紫背景，原子堆成的“颗粒感”表面，缝隙里有阴影，远处略虚。
+一个独立的试验页：每个原子一个球，DNA 主链红色、碱基米白、蛋白紫色，暗紫背景，带阴影和景深。
 
-- 打开：在仓库根目录 `python -m http.server 8765`，访问 `http://localhost:8765/demos/cinematic-dna/`
-- 参数：`?pdb=1AOI` 换结构；`&view=close` 近景；`&still=1` 不自动转；`&ui=0` 隐藏面板
-- 也可以在面板里打开本地的 `.cif` / `.pdb`
-- 依赖：Three.js 0.160（CDN，与 apps/viewer-web 同版本），需要 WebGL2；RCSB 在线取结构
+在仓库根目录运行 `python -m http.server 8765`，打开 `http://localhost:8765/demos/cinematic-dna/`。需要联网和 WebGL2。
 
-做法：每个重原子一个范德华球（放大 12% 让相邻原子融成一片）→ 按原子名分主链/碱基、按残基名分蛋白 → 哑光材质 + 柔和光泽 → GTAO 环境遮蔽 → 景深 → 雾 → 调色和暗角。
+| 参数 | 作用 |
+|---|---|
+| `?pdb=1AOI` | 换结构，默认 1KX5 |
+| `&view=close` | 近景 |
+| `&still=1` | 不自动旋转 |
+| `&ui=0` | 隐藏面板 |
 
-这是独立的试验页，还没有接进新版 Viewer 的光影包。
+也可以在面板里打开本地 `.cif` 或 `.pdb`。
+
+这种画风已经接进新 Viewer：在“查看”页选光影包“电影感·紫幕”，或运行
+
+```js
+await glow.lookPack('glow.cinematic-plum', { recolor: true, restyle: true });
+```
+
+本页保留作画风参考。它的环境遮蔽比正式版更细，两边的画面不会完全相同。

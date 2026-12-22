@@ -1,5 +1,5 @@
 // Measures what the renderer is asked to draw for real works: the last frame's triangles, points, lines and draw calls (hardware independent; frame rates are not, and software rendering says
-// nothing about a GPU). Used to size the cell-level plan (docs/PLUGIN_ROADMAP.md). Usage: node tools/render-cost.cjs <work-id>...   (Playwright with Chromium; structures from node tools/fetch-smoke-structures.mjs)
+// nothing about a GPU). Used to size the cell-level plan (docs/PLUGINS.md). Usage: node tools/render-cost.cjs <work-id>...   (Playwright with Chromium; structures from node tools/fetch-smoke-structures.mjs)
 const { chromium } = require('playwright'); const fs = require('node:fs'), path = require('node:path');
 const ROOT = path.resolve(__dirname, '..'), ORIGIN = 'http://localhost:8765', FIXTURES = path.join(ROOT, 'desktop/dist/smoke-structures'), IDS = process.argv.slice(2);
 const TYPES = { '.html': 'text/html', '.mjs': 'text/javascript', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.glow': 'application/json' };

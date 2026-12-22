@@ -1,5 +1,5 @@
 /**
- * Tool descriptors (docs/CONTRACT_4.3.0.md §3, §10). A trusted plugin registers one per tool with
+ * Tool descriptors (docs/ARCHITECTURE.md §3, §10). A trusted plugin registers one per tool with
  * `context.registerTool(id, descriptor)`. The descriptor is data plus two plugin-owned functions for authoring
  * (`author.fields`, `author.validate`); front ends build their controls from it instead of knowing the tool.
  *

@@ -1407,7 +1407,7 @@ export function createViewport(container, { onSelect, selectOnTap = false, Trans
     get renderStyle() { return glow ? 'glow' : ink ? ink.style.id : 'plain'; },
     /** What the renderer holds right now (for leak checks across scene loads): GPU geometries and textures, compiled programs, and the number of objects in the scene graph. */
     stats() {
-      // read-only render statistics, for leak checks and for sizing scenes (docs/PLUGIN_ROADMAP.md). The drawn load is counted from the scene (visible objects, instances included):
+      // read-only render statistics, for leak checks and for sizing scenes (docs/PLUGINS.md). The drawn load is counted from the scene (visible objects, instances included):
       // three.js resets its own per-render counters on every pass, and the last pass is a full-screen quad.
       let objects = 0, triangles = 0, points = 0, lines = 0, drawables = 0;
       scene.traverse((object) => {

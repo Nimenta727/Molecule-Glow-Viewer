@@ -1,4 +1,4 @@
-// Real-browser check of the on-machine benchmark (docs/PLUGIN_ROADMAP.md B4). In this container WebGL is a software rasteriser, so what is checked is that the benchmark runs, reads the real renderer string,
+// Real-browser check of the on-machine benchmark (docs/PLUGINS.md B4). In this container WebGL is a software rasteriser, so what is checked is that the benchmark runs, reads the real renderer string,
 // says plainly that the numbers are software, and returns a budget. The numbers for a real GPU have to come from the author's own machine: open the Viewer there and run  await glow.benchmark()  in the console.
 // Usage: node tools/benchmark-check.cjs [structures-dir]   (node tools/fetch-smoke-structures.mjs --dir desktop/dist/smoke-structures; Playwright with Chromium)
 const { chromium } = require('playwright'); const fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
