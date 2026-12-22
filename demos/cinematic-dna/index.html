@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>电影感 DNA · 原子填充画风试验</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0d0718; overflow: hidden; font: 14px/1.5 system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; color: #e9e2f5; }
+  canvas { display: block; }
+  #panel { position: fixed; top: 12px; left: 12px; background: rgba(20, 10, 36, 0.72); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 10px 12px; max-width: 300px; backdrop-filter: blur(6px); }
+  #panel h1 { font-size: 15px; margin: 0 0 6px; font-weight: 600; }
+  #panel label { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 0; font-size: 12.5px; }
+  #panel input[type=range] { width: 130px; }
+  #panel input[type=text] { width: 70px; background: #1d1233; color: inherit; border: 1px solid #3a2a5c; border-radius: 4px; padding: 2px 4px; }
+  #panel button { background: #3a2160; color: inherit; border: 1px solid #5a3a8a; border-radius: 4px; padding: 2px 8px; cursor: pointer; }
+  #status { font-size: 12px; opacity: 0.8; margin-top: 6px; }
+  #panel.hidden > :not(h1) { display: none; }
+  .note { font-size: 11.5px; opacity: 0.65; margin-top: 6px; }
+</style>
+<script type="importmap">
+  { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<div id="panel">
+  <h1 id="title">电影感 DNA（原子填充）<button id="fold" style="float:right">收起</button></h1>
+  <label>PDB 编号 <span><input id="pdb" type="text" value="1KX5"> <button id="load">打开</button></span></label>
+  <label>本地文件 <input id="file" type="file" accept=".cif,.pdb,.ent" style="width:150px"></label>
+  <label>环境遮蔽 <input id="ao" type="range" min="0" max="2" step="0.05" value="1.6"></label>
+  <label>景深虚化 <input id="dof" type="range" min="0" max="1" step="0.02" value="0.45"></label>
+  <label>雾 <input id="fog" type="range" min="0" max="1" step="0.02" value="0.5"></label>
+  <label>自动旋转 <input id="spin" type="checkbox" checked></label>
+  <div id="status">加载中…</div>
+  <div class="note">核酸主链（磷酸＋脱氧核糖）红色、碱基米白、蛋白紫色；每个原子一个范德华球。颜色是示意，坐标来自真实结构。</div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const $ = (id) => document.getElementById(id);
+const status = (t) => { $('status').textContent = t; };
+const params = new URLSearchParams(location.search);
+
+/* ---------- palette (the look of the reference: red backbone, cream bases, violet protein, dark plum background) */
+const COL = {
+  backbone: new THREE.Color('#c41f14'),
+  base: new THREE.Color('#ead9b6'),
+  protein: new THREE.Color('#8f3fc4'),
+  other: new THREE.Color('#d8b25a'),
+  bgTop: new THREE.Color('#2a1640'), bgBottom: new THREE.Color('#07040f'),
+};
+const NA = new Set(['DA', 'DC', 'DG', 'DT', 'DU', 'A', 'C', 'G', 'U', 'DI', 'I']);
+const AA = new Set('ALA ARG ASN ASP CYS GLN GLU GLY HIS ILE LEU LYS MET PHE PRO SER THR TRP TYR VAL MSE SEC PYL'.split(' '));
+const VDW = { C: 1.7, N: 1.55, O: 1.52, S: 1.8, P: 1.8, SE: 1.9 };
+const isBackboneAtom = (name) => name.includes("'") || name.includes('*') || /^(P|OP[123]|O[123]P)$/.test(name);
+
+/* ---------- parsing: mmCIF (atom_site loop) or PDB, first model, heavy atoms, no water */
+function parseCif(text) {
+  const lines = text.split(/\r?\n/), cols = [], atoms = [];
+  let i = 0;
+  for (; i < lines.length; i++) if (lines[i].startsWith('_atom_site.')) break;
+  for (; i < lines.length && lines[i].startsWith('_atom_site.'); i++) cols.push(lines[i].trim().slice(11));
+  const c = (k) => cols.indexOf(k);
+  const iEl = c('type_symbol'), iAt = c('label_atom_id'), iRes = c('label_comp_id'), iX = c('Cartn_x'), iY = c('Cartn_y'), iZ = c('Cartn_z'), iMod = c('pdbx_PDB_model_num'), iAlt = c('label_alt_id'), iAsym = c('auth_asym_id');
+  let model = null;
+  for (; i < lines.length; i++) {
+    const l = lines[i]; if (!l || l[0] === '#' || l[0] === '_' || l.startsWith('loop_')) break;
+    const t = l.match(/'[^']*'|"[^"]*"|\S+/g); if (!t || t.length < cols.length) continue;
+    const strip = (s) => s.replace(/^['"]|['"]$/g, '');
+    if (iMod >= 0) { if (model === null) model = t[iMod]; else if (t[iMod] !== model) break; }
+    if (iAlt >= 0 && !['.', '?', 'A'].includes(t[iAlt])) continue;
+    atoms.push({ el: t[iEl].toUpperCase(), name: strip(t[iAt]), res: t[iRes], chain: iAsym >= 0 ? t[iAsym] : '', x: +t[iX], y: +t[iY], z: +t[iZ] });
+  }
+  return atoms;
+}
+function parsePdb(text) {
+  const atoms = [];
+  for (const l of text.split(/\r?\n/)) {
+    if (l.startsWith('ENDMDL')) break;
+    if (!l.startsWith('ATOM') && !l.startsWith('HETATM')) continue;
+    const alt = l[16]; if (alt !== ' ' && alt !== 'A') continue;
+    const name = l.slice(12, 16).trim();
+    atoms.push({ el: (l.slice(76, 78).trim() || name[0]).toUpperCase(), name, res: l.slice(17, 20).trim(), chain: l[21], x: +l.slice(30, 38), y: +l.slice(38, 46), z: +l.slice(46, 54) });
+  }
+  return atoms;
+}
+const parse = (text) => (/^data_/m.test(text) && text.includes('_atom_site.')) ? parseCif(text) : parsePdb(text);
+
+/* ---------- renderer */
+const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+/* vertical gradient background as a texture (works everywhere, no extra shader) */
+{
+  const cv = document.createElement('canvas'); cv.width = 2; cv.height = 256;
+  const g = cv.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 256);
+  gr.addColorStop(0, '#' + COL.bgTop.getHexString()); gr.addColorStop(0.55, '#150b26'); gr.addColorStop(1, '#' + COL.bgBottom.getHexString());
+  g.fillStyle = gr; g.fillRect(0, 0, 2, 256);
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; scene.background = tex;
+}
+scene.fog = new THREE.Fog(0x170c2a, 100, 400);
+
+const camera = new THREE.PerspectiveCamera(32, innerWidth / innerHeight, 1, 4000);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.08;
+
+/* soft studio light: warm key from upper left, cool violet fill, a rim from behind so the lumpy outline catches light */
+scene.add(new THREE.HemisphereLight(0xffe9f2, 0x1a0826, 0.75));
+const key = new THREE.DirectionalLight(0xfff1e4, 2.4); key.position.set(-1, 1.4, 1.2); scene.add(key);
+const fill = new THREE.DirectionalLight(0x9a7cff, 0.6); fill.position.set(1.2, -0.3, 0.6); scene.add(fill);
+const rim = new THREE.DirectionalLight(0xff8fd0, 1.4); rim.position.set(0.3, 0.6, -1.5); scene.add(rim);
+[key, fill, rim].forEach((l) => camera.add(l));   // lights follow the camera: the same look from every side
+scene.add(camera);
+
+/* ---------- post: AO (contact shadows between atoms), depth of field, colour grade + vignette */
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const gtao = new GTAOPass(scene, camera, innerWidth, innerHeight);
+gtao.updateGtaoMaterial({ radius: 9, distanceExponent: 1.6, thickness: 6, scale: 1.4, samples: 16 });
+gtao.blendIntensity = 1.1;
+composer.addPass(gtao);
+const bokeh = new BokehPass(scene, camera, { focus: 200, aperture: 0.0002, maxblur: 0.008 });
+composer.addPass(bokeh);
+const grade = new ShaderPass({
+  uniforms: { tDiffuse: { value: null }, uVig: { value: 0.55 }, uSat: { value: 1.12 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float uVig, uSat; varying vec2 vUv;
+    void main(){ vec4 c = texture2D(tDiffuse, vUv); float l = dot(c.rgb, vec3(0.299,0.587,0.114));
+      c.rgb = mix(vec3(l), c.rgb, uSat); vec2 d = vUv - 0.5; c.rgb *= 1.0 - uVig * dot(d, d) * 1.6;
+      c.rgb += vec3(0.012, 0.0, 0.02);   // lift blacks toward plum
+      gl_FragColor = c; }`,
+});
+composer.addPass(grade);
+composer.addPass(new OutputPass());
+
+/* ---------- molecule: one instanced sphere per heavy atom */
+const SPHERE = new THREE.IcosahedronGeometry(1, 2);
+/* matte, velvety: no glossy highlight per ball, a soft sheen at grazing angles so the lumpy surface reads as one body */
+const material = new THREE.MeshPhysicalMaterial({ roughness: 0.82, metalness: 0, sheen: 0.45, sheenRoughness: 0.6, sheenColor: new THREE.Color(0xffb8dc) });
+let mesh = null, radius = 60;
+
+function build(atoms) {
+  if (mesh) { scene.remove(mesh); mesh.dispose(); }
+  const ION = new Set(['NA', 'K', 'CL', 'MG', 'MN', 'CA', 'ZN', 'CO', 'NI', 'CD', 'SO4', 'PO4', 'GOL', 'EDO']);   // ions / buffer: not part of the picture
+  const kept = atoms.filter((a) => a.el !== 'H' && a.el !== 'D' && a.res !== 'HOH' && a.res !== 'WAT' && !ION.has(a.res) && Number.isFinite(a.x));
+  if (!kept.length) throw new Error('文件里没有可画的原子。');
+  const c = new THREE.Vector3(); kept.forEach((a) => c.add(new THREE.Vector3(a.x, a.y, a.z))); c.multiplyScalar(1 / kept.length);
+  mesh = new THREE.InstancedMesh(SPHERE, material, kept.length);
+  const m = new THREE.Matrix4(), col = new THREE.Color(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3();
+  const rnd = (k) => { const x = Math.sin(k * 12.9898) * 43758.5453; return x - Math.floor(x); };
+  let nNa = 0, nPr = 0; radius = 0;
+  kept.forEach((a, i) => {
+    p.set(a.x - c.x, a.y - c.y, a.z - c.z); radius = Math.max(radius, p.length());
+    const r = (VDW[a.el] || 1.8) * 1.12;   // slightly enlarged: neighbouring atoms merge into one lumpy surface
+    s.setScalar(r); m.compose(p, q, s); mesh.setMatrixAt(i, m);
+    let base;
+    if (NA.has(a.res)) { base = isBackboneAtom(a.name) ? COL.backbone : COL.base; nNa++; }
+    else if (AA.has(a.res)) { base = COL.protein; nPr++; }
+    else base = COL.other;
+    /* small per-atom variation of lightness: the grainy, hand-made texture of the reference */
+    col.copy(base).offsetHSL((rnd(i) - 0.5) * 0.015, 0, (rnd(i + 7.1) - 0.5) * 0.07);
+    mesh.setColorAt(i, col);
+  });
+  mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true;
+  scene.add(mesh);
+  frame();
+  return { n: kept.length, nNa, nPr };
+}
+
+function frame() {
+  const view = params.get('view');
+  const d = radius * 2.1;
+  if (view === 'close') camera.position.set(radius * 0.55, radius * 0.25, radius * 1.05);   // fill the frame like the reference
+  else camera.position.set(0, radius * 0.3, d);
+  controls.target.set(0, 0, 0); controls.update();
+  camera.near = Math.max(1, radius * 0.05); camera.far = radius * 8; camera.updateProjectionMatrix();
+  scene.fog.near = camera.position.length() - radius * 0.2; scene.fog.far = camera.position.length() + radius * 2.2;
+  applyFx();
+}
+
+function applyFx() {
+  gtao.blendIntensity = +$('ao').value;
+  const dof = +$('dof').value;
+  bokeh.enabled = dof > 0.01;
+  bokeh.uniforms.focus.value = camera.position.distanceTo(controls.target) - radius * 0.15;
+  bokeh.uniforms.aperture.value = 0.00003 * dof / Math.max(radius / 60, 0.2);
+  bokeh.uniforms.maxblur.value = 0.012 * dof;
+  const f = +$('fog').value, dist = camera.position.distanceTo(controls.target);
+  scene.fog.near = dist - radius * (0.2 - 0.6 * (1 - f)); scene.fog.far = dist + radius * (0.6 + 3.5 * (1 - f));
+}
+['ao', 'dof', 'fog'].forEach((id) => $(id).addEventListener('input', applyFx));
+controls.addEventListener('change', () => { bokeh.uniforms.focus.value = camera.position.distanceTo(controls.target) - radius * 0.15; });
+
+async function loadId(id) {
+  id = id.trim().toUpperCase();
+  if (!/^[0-9][A-Z0-9]{3}$/.test(id)) { status('PDB 编号应是 4 位，例如 1KX5。'); return; }
+  status(`正在从 RCSB 取 ${id}…`);
+  try {
+    const r = await fetch(`https://files.rcsb.org/download/${id}.cif`);
+    if (!r.ok) throw new Error(`RCSB 返回 ${r.status}`);
+    show(id, await r.text());
+  } catch (e) { status(`取不到 ${id}（${e.message}）。可以改用“本地文件”。`); }
+}
+function show(name, text) {
+  try { const s = build(parse(text)); status(`${name}：${s.n} 个原子（核酸 ${s.nNa}、蛋白 ${s.nPr}）。拖动旋转，滚轮缩放。`); document.body.dataset.ready = '1'; }
+  catch (e) { status(e.message); }
+}
+$('load').onclick = () => loadId($('pdb').value);
+$('pdb').addEventListener('keydown', (e) => { if (e.key === 'Enter') loadId($('pdb').value); });
+$('file').onchange = async (e) => { const f = e.target.files[0]; if (f) show(f.name, await f.text()); };
+$('fold').onclick = () => { $('panel').classList.toggle('hidden'); $('fold').textContent = $('panel').classList.contains('hidden') ? '展开' : '收起'; };
+if (params.has('ui') && params.get('ui') === '0') $('panel').style.display = 'none';
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
+});
+
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const dt = clock.getDelta();
+  if (mesh && $('spin').checked && !params.has('still')) mesh.rotation.y += dt * 0.08;
+  controls.update(); composer.render();
+});
+
+loadId(params.get('pdb') || $('pdb').value);
+</script>
+</body>
+</html>

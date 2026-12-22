@@ -1071,6 +1071,7 @@ onClick('studio-play', () => {
     lookState: () => lookStateOf(session().getScene()),
     chainIds: () => lookPanelContext.chainIds(),
     applyLook: (patch, message) => lookPanelContext.apply(patch, message),
+    setViewStyle: (style) => { viewStyle.value = style; ui['representation-style'].value = style; },
     annotations: () => lookPanelContext.annotations(),
     applyAnnotations: (patch, message) => lookPanelContext.applyAnnotations(patch, message),
     importWork: (structure) => importStructureAsWork(structure, { message: `已导入 ${structure.name}。` }),

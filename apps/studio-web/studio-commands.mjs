@@ -34,7 +34,7 @@ export const STUDIO_COMMANDS = {
   show: '对选择设表示（PyMOL 的 show/hide）：show("resi 1-30","hidden")；show("chain B","sticks")；样式 cartoon / backbone / blob / ballstick（球棍）/ sticks（逐原子，叠在卡通上，一次最多 300 个残基）/ hidden；show("reset") 清除。规则，随作品保存，后面的覆盖前面的。',
   color: '上色：color("chain A","#e05a4a")；多个结构时可指定哪一个：color("chain A","#e05a4a",{structure:"结构编号"})（不写则是第 1 个）；color("resi 1-60","hydrophobicity")；方案 hydrophobicity / bfactor / charge / secondary / rainbow；color("chain") 按链；color("reset") 清除。规则，随作品保存。',
   surface: '分子表面：surface("chain A","electrostatic")；配色 electrostatic（简化库仑，不是 APBS）/ hydrophobicity / plain（单色，可带第三个参数 "#rrggbb"：surface("nucleic","plain","#d92f1c")；第四个参数 {inflate:Å} 给只有 Cα 或磷原子的部分加粗，如病毒外壳、DNA 轨迹）；一个表面最多 25 万个原子（核糖体级别用 1.25 Å 以上的粗网格）；surface("clear") 清除；返回三角形数和静电势范围。最多 4 个。',
-  lookPack: '光影包（整张图的光影与配色）：lookPack() 列出；lookPack("glow.cell-dark") 应用（同时把它的配色写成颜色规则，lookPack(id,{recolor:false}) 只换光影）；lookPack("none") 回到默认的墨线风格。可用：glow.cell-dark（暗场·细胞内部）、glow.membrane-cool（冷光·膜蛋白）、glow.active-site-warm（暖光·活性位点）、paper.clean-white（论文白底）。只改外观，不改坐标和任何分析结果。',
+  lookPack: '光影包（整张图的光影与配色）：lookPack() 列出；lookPack("glow.cell-dark") 应用（同时把它的配色写成颜色规则，lookPack(id,{recolor:false}) 只换光影）；lookPack("none") 回到默认的墨线风格。可用：glow.cinematic-plum（电影感·紫幕：同时切到原子填充表示，{restyle:false} 不切；核酸主链红、碱基米白、蛋白紫）、glow.cell-dark（暗场·细胞内部）、glow.membrane-cool（冷光·膜蛋白）、glow.active-site-warm（暖光·活性位点）、paper.clean-white（论文白底）。只改外观，不改坐标和任何分析结果。',
   measure: '测量并保存：measure("chain A and resi 10","chain A and resi 40") 距离（Å，Cα）；三个选择量角度（第二个是顶点）。每个选择必须正好一个残基。',
   label: '给选择加文字标签并保存：label("chain A and resi 57","催化残基")；text 留空则写残基名。',
   annotations: '读或清除已保存的标注：annotations() 返回测量/标签/连线；annotations("clear") 清空。',
@@ -158,11 +158,13 @@ export function createStudioAdapter(env) {
     lookPack(first, second) {
       const [id, extra] = Array.isArray(first) ? first : [first, second];   // two arguments arrive as one array
       if (id == null) return done({ current: env.lookState().lookPack ?? null, packs: LOOK_PACK_IDS.map((key) => ({ id: key, name: LOOK_PACKS[key].name, summary: LOOK_PACKS[key].summary })) });
-      const o = options(extra, ['recolor'], '参数');
+      const o = options(extra, ['recolor', 'restyle'], '参数');
       if (String(id) === 'none') { env.applyLook({ lookPack: null }, '已回到默认的墨线风格。'); return done({ current: null }); }
       const pack = lookPackById(String(id));
+      const restyle = Boolean(pack.style) && o.restyle !== false && o.recolor !== false;   // a pack made for one representation switches to it (the Studio's view; the Viewer opens the work in it)
+      if (restyle) env.setViewStyle?.(pack.style);
       env.applyLook({ lookPack: pack.id, ...(o.recolor === false ? {} : { colors: colorStateOf(pack) }) }, `光影包：${pack.name}。`);
-      return done({ current: pack.id, name: pack.name, recolored: o.recolor !== false }, pack.summary);
+      return done({ current: pack.id, name: pack.name, recolored: o.recolor !== false, ...(restyle ? { style: pack.style } : {}) }, pack.summary);
     },
     measure(a, b, c) {
       const points = (Array.isArray(a) ? a : [a, b, c]).filter((p) => p != null && p !== '');

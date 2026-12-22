@@ -19,7 +19,7 @@ Studio（`apps/studio-web/index.html`，桌面版“工作区 → Studio”）�
 | 标注 | `measure(a,b[,c])`（每个选择必须正好一个残基）、`label(选择, 文字)`、`annotations("clear")` |
 | 分析（默认只算不写） | `contacts({a,b,cutoff?,write?})`、`composition({part,write?})`、`secondary({part,write?})`、`superpose({mobile,reference,mobileStructure?,referenceStructure?,mode?,write?})` |
 | 对象与镜头 | `parts()`、`part("ligands"\|"all"\|"chain X", true/false)`、`camera({focus:"选择"})`、`camera({position,target})`、`cameraKey({time})` |
-| 光影 | `lookPack("glow.cell-dark"\|"glow.membrane-cool"\|"glow.active-site-warm"\|"paper.clean-white"\|"none", {recolor?})` |
+| 光影 | `lookPack("glow.cell-dark"\|"glow.membrane-cool"\|"glow.active-site-warm"\|"glow.cinematic-plum"\|"paper.clean-white"\|"none", {recolor?, restyle?})` |
 | 讲解与发布 | `note(文字)`、`title(文字)`、`publication({author,license,topic,description,tags})` |
 | 撤销与交付 | `undo()`、`redo()`、`snapshot({width})`、`exportScene()`（返回 base64 的场景包） |
 
@@ -49,7 +49,7 @@ Studio（`apps/studio-web/index.html`，桌面版“工作区 → Studio”）�
 
 **画面（光影与配色）**
 - 一种东西一种色相：核酸暖色（红）、蛋白冷色（蓝/紫），不按链各给一种颜色；颜色只用来区分类别或表示一个量，并且要有图例或讲解说明（如“红 = 负电，蓝 = 正电，饱和在 ±10 kcal/(mol·e)”）。
-- 光影包只改外观，不改坐标和结论。深色包（`glow.*`）用于展示和海报；投稿图用 `paper.clean-white`（白底、不加轮廓和景深）。
+- 光影包只改外观，不改坐标和结论。深色包（`glow.*`）用于展示和海报；投稿图用 `paper.clean-white`（白底、不加轮廓和景深）。`glow.cinematic-plum`（电影感·紫幕）是科普动画画风：同时换成“原子填充”表示（`restyle:false` 不换），核酸主链红、碱基米白、蛋白紫；按原子部分上色也可单独用：`color({target:"nucleic", part:"base", color:"#ead9b6"})`（part：backbone / base / sidechain，只有原子填充画得出）。
 - 一个画面只讲一件事：先用 `part`/`show(...,"hidden")`/`camera({focus})` 去掉无关部分；大复合体表面很重（一个亚基几十万个三角形），能少画就少画。
 - 导出前 `snapshot({width: 1600})` 看一眼：颜色是不是对、有没有遮挡关键部分、文字标签是否压在一起。
 

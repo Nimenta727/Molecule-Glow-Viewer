@@ -4,7 +4,7 @@
  * file and ask for the layers of each chain node in the representation they show.
  */
 export const STRUCTURE_FILE_TYPES = Object.freeze(['chemical/x-mmcif', 'chemical/x-pdb']);
-export const STRUCTURE_STYLES = Object.freeze(['cartoon', 'backbone', 'blob', 'functional', 'surface']);
+export const STRUCTURE_STYLES = Object.freeze(['cartoon', 'backbone', 'blob', 'functional', 'surface', 'spacefill']);
 const STYLE_SET = new Set(STRUCTURE_STYLES);
 const STRUCTURE = 'org.glow.structure';
 
