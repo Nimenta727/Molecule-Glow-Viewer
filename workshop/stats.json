@@ -3,7 +3,7 @@
  "version": 1,
  "packs": {
   "2hhb-cdf93122-5693-47db-8860-a6faac98361e": {
-   "url": "https://github.com/Nimenta727/molecule-glow-viewer/discussions/38",
+   "url": "https://github.com/Nimenta727/Molecule-Glow-Viewer/discussions/38",
    "up": 0,
    "down": 0,
    "heart": 0,
@@ -11,7 +11,7 @@
    "latest": []
   },
   "2hhb-d4e8f138-3f31-4d3f-b219-aec06f657ba8": {
-   "url": "https://github.com/Nimenta727/molecule-glow-viewer/discussions/34",
+   "url": "https://github.com/Nimenta727/Molecule-Glow-Viewer/discussions/34",
    "up": 0,
    "down": 0,
    "heart": 0,
@@ -19,7 +19,7 @@
    "latest": []
   },
   "4ake-4b94c10e-bc11-4c18-b944-f5709f8d41ba": {
-   "url": "https://github.com/Nimenta727/molecule-glow-viewer/discussions/37",
+   "url": "https://github.com/Nimenta727/Molecule-Glow-Viewer/discussions/37",
    "up": 0,
    "down": 0,
    "heart": 0,
@@ -27,7 +27,7 @@
    "latest": []
   },
   "official.adenylate-kinase": {
-   "url": "https://github.com/Nimenta727/molecule-glow-viewer/discussions/13",
+   "url": "https://github.com/Nimenta727/Molecule-Glow-Viewer/discussions/13",
    "up": 0,
    "down": 0,
    "heart": 0,
@@ -35,7 +35,7 @@
    "latest": []
   },
   "official.adenylate-kinase.work": {
-   "url": "https://github.com/Nimenta727/molecule-glow-viewer/discussions/30",
+   "url": "https://github.com/Nimenta727/Molecule-Glow-Viewer/discussions/30",
    "up": 0,
    "down": 0,
    "heart": 0,
@@ -43,7 +43,7 @@
    "latest": []
   },
   "official.adk-reaction-data": {
-   "url": "https://github.com/Nimenta727/molecule-glow-viewer/discussions/14",
+   "url": "https://github.com/Nimenta727/Molecule-Glow-Viewer/discussions/14",
    "up": 0,
    "down": 0,
    "heart": 0,
@@ -51,7 +51,7 @@
    "latest": []
   },
   "official.atp-synthase": {
-   "url": "https://github.com/Nimenta727/molecule-glow-viewer/discussions/17",
+   "url": "https://github.com/Nimenta727/Molecule-Glow-Viewer/discussions/17",
    "up": 0,
    "down": 0,
    "heart": 0,
@@ -59,7 +59,7 @@
    "latest": []
   },
   "official.atp-synthase.work": {
-   "url": "https://github.com/Nimenta727/molecule-glow-viewer/discussions/33",
+   "url": "https://github.com/Nimenta727/Molecule-Glow-Viewer/discussions/33",
    "up": 0,
    "down": 0,
    "heart": 0,
@@ -67,7 +67,7 @@
    "latest": []
   },
   "official.cell-corner": {
-   "url": "https://github.com/Nimenta727/molecule-glow-viewer/discussions/11",
+   "url": "https://github.com/Nimenta727/Molecule-Glow-Viewer/discussions/11",
    "up": 0,
    "down": 0,
    "heart": 0,
@@ -75,7 +75,7 @@
    "latest": []
   },
   "official.cell-corner.work": {
-   "url": "https://github.com/Nimenta727/molecule-glow-viewer/discussions/28",
+   "url": "https://github.com/Nimenta727/Molecule-Glow-Viewer/discussions/28",
    "up": 0,
    "down": 0,
    "heart": 0,
@@ -83,7 +83,7 @@
    "latest": []
   },
   "official.chloroplast-light": {
-   "url": "https://github.com/Nimenta727/molecule-glow-viewer/discussions/15",
+   "url": "https://github.com/Nimenta727/Molecule-Glow-Viewer/discussions/15",
    "up": 0,
    "down": 0,
    "heart": 0,
@@ -91,7 +91,7 @@
    "latest": []
   },
   "official.chloroplast-light.work": {
-   "url": "https://github.com/Nimenta727/molecule-glow-viewer/discussions/31",
+   "url": "https://github.com/Nimenta727/Molecule-Glow-Viewer/discussions/31",
    "up": 0,
    "down": 0,
    "heart": 0,
@@ -99,7 +99,7 @@
    "latest": []
   },
   "official.flagellar-motor": {
-   "url": "https://github.com/Nimenta727/molecule-glow-viewer/discussions/6",
+   "url": "https://github.com/Nimenta727/Molecule-Glow-Viewer/discussions/6",
    "up": 0,
    "down": 0,
    "heart": 0,
@@ -107,7 +107,7 @@
    "latest": []
   },
   "official.flagellar-motor.work": {
-   "url": "https://github.com/Nimenta727/molecule-glow-viewer/discussions/25",
+   "url": "https://github.com/Nimenta727/Molecule-Glow-Viewer/discussions/25",
    "up": 0,
    "down": 0,
    "heart": 0,
@@ -115,7 +115,7 @@
    "latest": []
   },
   "official.groel": {
-   "url": "https://github.com/Nimenta727/molecule-glow-viewer/discussions/18",
+   "url": "https://github.com/Nimenta727/Molecule-Glow-Viewer/discussions/18",
    "up": 0,
    "down": 0,
    "heart": 0,
@@ -123,7 +123,7 @@
    "latest": []
   },
   "official.kcsa": {
-   "url": "https://github.com/Nimenta727/molecule-glow-viewer/discussions/9",
+   "url": "https://github.com/Nimenta727/Molecule-Glow-Viewer/discussions/9",
    "up": 0,
    "down": 0,
    "heart": 0,
@@ -131,7 +131,7 @@
    "latest": []
   },
   "official.kcsa-data": {
-   "url": "https://github.com/Nimenta727/molecule-glow-viewer/discussions/10",
+   "url": "https://github.com/Nimenta727/Molecule-Glow-Viewer/discussions/10",
    "up": 0,
    "down": 0,
    "heart": 0,
@@ -139,7 +139,7 @@
    "latest": []
   },
   "official.kcsa.work": {
-   "url": "https://github.com/Nimenta727/molecule-glow-viewer/discussions/27",
+   "url": "https://github.com/Nimenta727/Molecule-Glow-Viewer/discussions/27",
    "up": 0,
    "down": 0,
    "heart": 0,
@@ -147,7 +147,7 @@
    "latest": []
   },
   "official.nucleosome": {
-   "url": "https://github.com/Nimenta727/molecule-glow-viewer/discussions/8",
+   "url": "https://github.com/Nimenta727/Molecule-Glow-Viewer/discussions/8",
    "up": 0,
    "down": 0,
    "heart": 0,
@@ -155,7 +155,7 @@
    "latest": []
   },
   "official.proteasome-20s": {
-   "url": "https://github.com/Nimenta727/molecule-glow-viewer/discussions/5",
+   "url": "https://github.com/Nimenta727/Molecule-Glow-Viewer/discussions/5",
    "up": 0,
    "down": 0,
    "heart": 0,
@@ -163,7 +163,7 @@
    "latest": []
   },
   "official.respiratory-chain": {
-   "url": "https://github.com/Nimenta727/molecule-glow-viewer/discussions/12",
+   "url": "https://github.com/Nimenta727/Molecule-Glow-Viewer/discussions/12",
    "up": 0,
    "down": 0,
    "heart": 0,
@@ -171,7 +171,7 @@
    "latest": []
   },
   "official.respiratory-chain.work": {
-   "url": "https://github.com/Nimenta727/molecule-glow-viewer/discussions/29",
+   "url": "https://github.com/Nimenta727/Molecule-Glow-Viewer/discussions/29",
    "up": 0,
    "down": 0,
    "heart": 0,
@@ -179,7 +179,7 @@
    "latest": []
   },
   "official.spike": {
-   "url": "https://github.com/Nimenta727/molecule-glow-viewer/discussions/19",
+   "url": "https://github.com/Nimenta727/Molecule-Glow-Viewer/discussions/19",
    "up": 0,
    "down": 0,
    "heart": 0,
@@ -187,7 +187,7 @@
    "latest": []
   },
   "official.translation": {
-   "url": "https://github.com/Nimenta727/molecule-glow-viewer/discussions/7",
+   "url": "https://github.com/Nimenta727/Molecule-Glow-Viewer/discussions/7",
    "up": 0,
    "down": 0,
    "heart": 0,
@@ -195,7 +195,7 @@
    "latest": []
   },
   "official.translation.work": {
-   "url": "https://github.com/Nimenta727/molecule-glow-viewer/discussions/26",
+   "url": "https://github.com/Nimenta727/Molecule-Glow-Viewer/discussions/26",
    "up": 0,
    "down": 0,
    "heart": 0,
@@ -203,7 +203,7 @@
    "latest": []
   },
   "official.whole-cell": {
-   "url": "https://github.com/Nimenta727/molecule-glow-viewer/discussions/16",
+   "url": "https://github.com/Nimenta727/Molecule-Glow-Viewer/discussions/16",
    "up": 0,
    "down": 0,
    "heart": 0,
@@ -211,7 +211,7 @@
    "latest": []
   },
   "official.whole-cell.work": {
-   "url": "https://github.com/Nimenta727/molecule-glow-viewer/discussions/32",
+   "url": "https://github.com/Nimenta727/Molecule-Glow-Viewer/discussions/32",
    "up": 0,
    "down": 0,
    "heart": 0,
