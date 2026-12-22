@@ -1,7 +1,7 @@
 import { selectCoordinateAtoms, chainKey } from './representation.mjs';
 
 /**
- * Per-residue confidence of a predicted structure (docs/PLUGIN_ROADMAP.md, A1). Predicted structures (AlphaFold-style) keep their confidence, pLDDT on a 0-100 scale, in the B-factor column
+ * Per-residue confidence of a predicted structure (docs/PLUGINS.md, A1). Predicted structures (AlphaFold-style) keep their confidence, pLDDT on a 0-100 scale, in the B-factor column
  * of every atom; an experimental structure has a real B-factor there. So nothing here may be applied by guessing: the caller asks only for a structure whose resource says it is predicted.
  * The four bands and their colours are the ones the AlphaFold database uses, so a reader who knows them reads the picture the same way.
  */

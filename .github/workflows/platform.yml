@@ -1,10 +1,10 @@
 name: platform-release-gate
 on:
   pull_request:
-    paths: ['apps/**', 'packages/**', 'plugins/**', 'desktop/**', 'tools/**', 'src/**', 'web/**', 'workshop/**', 'package*.json', 'docs/feature-parity.json', 'docs/parity/**', 'docs/science/**', 'docs/*.md', 'docs/history/**', 'README.md', 'skill/**', '.github/workflows/platform.yml']
+    paths: ['apps/**', 'packages/**', 'plugins/**', 'desktop/**', 'tools/**', 'src/**', 'web/**', 'workshop/**', 'package*.json', 'docs/feature-parity.json', 'docs/parity/**', 'docs/science/**', 'docs/*.md', 'README.md', 'skill/**', '.github/workflows/platform.yml']
   push:
     branches: [main]
-    paths: ['apps/**', 'packages/**', 'plugins/**', 'desktop/**', 'tools/**', 'src/**', 'web/**', 'workshop/**', 'package*.json', 'docs/feature-parity.json', 'docs/parity/**', 'docs/science/**', 'docs/*.md', 'docs/history/**', 'README.md', 'skill/**', '.github/workflows/platform.yml']
+    paths: ['apps/**', 'packages/**', 'plugins/**', 'desktop/**', 'tools/**', 'src/**', 'web/**', 'workshop/**', 'package*.json', 'docs/feature-parity.json', 'docs/parity/**', 'docs/science/**', 'docs/*.md', 'README.md', 'skill/**', '.github/workflows/platform.yml']
   workflow_dispatch:
   workflow_call:
 permissions:

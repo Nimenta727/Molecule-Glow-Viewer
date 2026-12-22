@@ -1,5 +1,5 @@
 /**
- * Density maps (cryo-EM and electron tomography volumes) as data (docs/PLUGIN_ROADMAP.md, A2): reading an MRC/CCP4 file, reducing it, finding a sensible contour level and turning a level into a
+ * Density maps (cryo-EM and electron tomography volumes) as data (docs/PLUGINS.md, A2): reading an MRC/CCP4 file, reducing it, finding a sensible contour level and turning a level into a
  * triangle surface. Pure functions over bytes and arrays; nothing here draws.
  *
  * What is supported, said plainly: the MRC2014 / CCP4 layout (1024-byte header, optional extended header, then the voxels), modes 0 (int8), 1 (int16), 2 (float32) and 6 (uint16), either byte order,

@@ -3,7 +3,7 @@ import { sampleSurface } from '../structure/membrane-builder.mjs';
 import { mulberry32 } from '../motion/particles.mjs';
 
 /**
- * Placing copies (docs/PLUGIN_ROADMAP.md, C2 and C3). C2: a structure whose membrane placement is known (the steps `placeMembrane` returns: they bring the structure into a frame where the membrane
+ * Placing copies (docs/PLUGINS.md, C2 and C3). C2: a structure whose membrane placement is known (the steps `placeMembrane` returns: they bring the structure into a frame where the membrane
  * is the plane y = 0 with its normal along +y) is embedded in a membrane at a point and a normal, turned about that normal by a seeded angle. C3: a composition table (what is in the compartment and how
  * many of each) becomes placements: membrane components on the membrane surface, the rest at random free positions inside the volume, no two bodies overlapping, everything seeded. Lengths are Å.
  * Pure: the result is data (a transform per copy) that an instance set (B1) or a complex record (A3) can take. Nothing here says where anything really is in a cell; every placement

@@ -1,7 +1,7 @@
 import { planLevels, buildLevels } from './lod.mjs';
 
 /**
- * Many copies of one prototype drawn as a few instanced meshes, one per level of detail (docs/PLUGIN_ROADMAP.md, B1). three.js is passed in (this file imports nothing), the plan is
+ * Many copies of one prototype drawn as a few instanced meshes, one per level of detail (docs/PLUGINS.md, B1). three.js is passed in (this file imports nothing), the plan is
  * packages/render-three/lod.mjs, and the viewport only has to call `update(camera, size)` before it draws and `dispose()` when the set goes.
  *
  *   spec.geometries   triangle soups (flat xyz, counter-clockwise), most detailed first (see buildLevels in lod.mjs); the colours (per vertex, rgb 0-1) are optional: spec.colors[level]

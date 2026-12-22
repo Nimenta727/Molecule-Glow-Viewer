@@ -2,7 +2,7 @@ import { validateScene } from './documents.mjs';
 import { describeStructureAsset, sha256Hex } from './resource.mjs';
 
 /**
- * Scene v2 -> v3 (docs/CONTRACT_4.3.0.md §12). The upgrade only adds: every v2 field is kept as it was.
+ * Scene v2 -> v3 (docs/ARCHITECTURE.md §7). The upgrade only adds: every v2 field is kept as it was.
  *  - `tools` (empty unless given) and `resources` (records for the raw structure files whose bytes are available);
  *  - assets of raw structure files get `resource: { id, version, sha256 }`; the transitional `provenance.resource` link
  *    written by earlier builds is promoted to it.

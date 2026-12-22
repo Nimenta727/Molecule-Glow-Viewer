@@ -5,7 +5,7 @@ import { COMPOSITION_TOOL, compositionToolDescriptor } from './composition-tool.
 
 export const SIMULATION_PLUGIN = 'org.glow.simulation';
 /**
- * The simulation plugin (physical package of CONTRACT_4.3.0 §3; gating/kinetics and sequence processes join it later). First tool: the data animation
+ * The simulation plugin (physical package of docs/ARCHITECTURE.md §3; gating/kinetics and sequence processes join it later). First tool: the data animation
  * (compartments, species, pools, flows and reactions as plain data) and the stochastic process (a Markov chain as plain data). It registers data only; the Viewer draws and runs it, Studio edits its configuration.
  */
 export const simulationPlugin = {

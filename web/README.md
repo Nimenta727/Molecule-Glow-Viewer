@@ -1,25 +1,17 @@
-# 网页版
+# 经典版网页
 
-这里是经典 Viewer：index.html 为单文件经典运行入口。新平台 Viewer/Studio 的结构、能力和迁移状态见 [当前文档](../docs/README.md)。
+单文件的经典 Viewer。`index.html` 和 `dev.html` 是**生成的**，要改请改 [`src/`](../src/README.md)。
 
-> 这个目录里的 `index.html`、`dev.html` 是**构建生成**的（`node tools/build.mjs`，源码在 [`../src/`](../src/)）。改查看器请改 `src/`，不要手改这里。
+双击 `index.html` 即可打开（Chrome 或 Edge）。如果浏览器拦截请求，在本目录运行 `python -m http.server 8765`，打开 `http://localhost:8765/index.html`。`dev.html` 是开发者工作台，必须用这种方式打开。
 
-## 打开
-双击 `index.html`（Chrome / Edge 最新版）。如果浏览器拦截本地文件的网络请求，在本目录运行：
-```bash
-python -m http.server 8765
-```
-然后打开 `http://localhost:8765/index.html`。
+在线版：<https://nimenta727.github.io/molecule-glow-viewer/>
 
-网址参数：`?pdb=4HHB`、`?preset=鞭毛马达`、`&q=low|medium|high`。
+| 参数 | 例子 |
+|---|---|
+| `pdb` | `?pdb=4HHB` |
+| `preset` | `?preset=鞭毛马达` |
+| `ws` | `?ws=official/official.kcsa`，打开工坊场景 |
+| `seed` | `&seed=7`，固定随机数 |
+| `q` | `&q=low`、`medium`、`high` |
 
-## 需要联网
-- `models.rcsb.org`、`data.rcsb.org`、`files.rcsb.org`：结构和注释（每次打开时实时下载）
-- `cdn.jsdelivr.net`：Three.js r160
-- `rest.uniprot.org`：蛋白功能说明
-
-想离线用、或者想让下载过的结构存在本地，用 [桌面版](../desktop/)。
-
-## 和其他两部分的关系
-- 桌面版包含这个经典工作区，并另外提供新 Viewer/Studio 菜单；不同入口的功能不能混为一谈。
-- [skill](../skill/) 里的 assets/index.html 和 viewer.html 是它的构建副本，dev.html 是配套工作台；仓库经典修改 src，新功能迁移按主体＋插件流程。
+需要联网：RCSB（结构）、jsDelivr（Three.js）、UniProt（功能注释）。想缓存结构、断网使用，用[桌面版](../desktop/README.md)。

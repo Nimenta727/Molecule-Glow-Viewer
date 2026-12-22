@@ -1,4 +1,4 @@
-// Real-browser check of density maps (docs/PLUGIN_ROADMAP.md A2 + B2). No real EMDB map is reachable from here, so the map is SIMULATED: the real alpha-carbon coordinates of E. coli adenylate kinase
+// Real-browser check of density maps (docs/PLUGINS.md A2 + B2). No real EMDB map is reachable from here, so the map is SIMULATED: the real alpha-carbon coordinates of E. coli adenylate kinase
 // (4AKE chain A) blurred with 5 Å gaussians onto a 2 Å grid and written as an MRC file. It is a test of the software (reading the file, placing the surface in the structure's frame, the level, a slice,
 // clearing), not of any experiment. Usage: node tools/volume-check.cjs [structures-dir]   (node tools/fetch-smoke-structures.mjs --dir desktop/dist/smoke-structures; Playwright with Chromium)
 const { chromium } = require('playwright'); const fs = require('node:fs'), path = require('node:path'), os = require('node:os'), assert = require('node:assert/strict');

@@ -1,4 +1,4 @@
-// Real-browser check of instancing with levels of detail (packages/render-three/lod.mjs, instance-set.mjs; docs/PLUGIN_ROADMAP.md B1): a real structure (6N2Y, Bacillus PS3 ATP synthase) is copied 400 times with
+// Real-browser check of instancing with levels of detail (packages/render-three/lod.mjs, instance-set.mjs; docs/PLUGINS.md B1): a real structure (6N2Y, Bacillus PS3 ATP synthase) is copied 400 times with
 // glow.instances; the triangles the scene really holds (counted from the scene, instances included) are read at several camera distances and with a budget. Frame rates are not measured (software rendering).
 // Usage: node tools/instancing-check.cjs [structures-dir]   (node tools/fetch-smoke-structures.mjs --dir desktop/dist/smoke-structures; Playwright with Chromium; no server process)
 const { chromium } = require('playwright'); const fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');

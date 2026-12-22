@@ -3,7 +3,7 @@ import { SchemaValidationError } from './errors.mjs';
 
 /**
  * A complex record says which resources a complex is made of, how many copies of each, and where each copy sits relative to the others, with the evidence for those relations
- * (docs/PLUGIN_ROADMAP.md, A3). It is the data an assembly tool (C1), the interaction evidence layer (D1) and instancing (B1) read; it holds no coordinates itself, only references
+ * (docs/PLUGINS.md, A3). It is the data an assembly tool (C1), the interaction evidence layer (D1) and instancing (B1) read; it holds no coordinates itself, only references
  * to immutable resources ({ id, version, sha256 }, as scenes do) and placements.
  *
  * Evidence types are the project's own: experimental (the relation is in a deposited entry's coordinates), derived (computed from experimental data), modelled, illustrative (a layout

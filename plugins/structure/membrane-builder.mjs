@@ -1,7 +1,7 @@
 import { mulberry32 } from '../motion/particles.mjs';
 
 /**
- * Lipid bilayers as geometry (docs/PLUGIN_ROADMAP.md, B3): the shape of a membrane, its two leaflets as triangle meshes, and points on it with their normals, so that proteins can be embedded
+ * Lipid bilayers as geometry (docs/PLUGINS.md, B3): the shape of a membrane, its two leaflets as triangle meshes, and points on it with their normals, so that proteins can be embedded
  * (C2) and a cell content can be placed against it (C3). Lengths are Å. Pure: nothing here draws; the Viewer turns the meshes into overlay meshes.
  *
  * Shapes: 'plane' ({ width, height }, in the xy plane, normal +z), 'sphere' ({ radius }: a vesicle), 'capsule' ({ radius, length }: a rod with hemispherical ends, along z, the shape of a bacterial cell

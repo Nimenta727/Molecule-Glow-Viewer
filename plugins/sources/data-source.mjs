@@ -2,7 +2,7 @@ import { describeStructureAsset, describePredictedStructure, describeMapResource
 import { parseMrc } from '../structure/density-map.mjs';
 
 /**
- * External data sources as trusted clients (docs/PLUGIN_ROADMAP.md, A4): where a structure or a map comes from, how it is fetched, and what is promised about it. A client only talks to the hosts a
+ * External data sources as trusted clients (docs/PLUGINS.md, A4): where a structure or a map comes from, how it is fetched, and what is promised about it. A client only talks to the hosts a
  * source lists, only over https, reads at most the size the source allows (also after decompression), and records the SHA-256 of what it got the first time (trust on first use): a later fetch that
  * gives different bytes is refused unless the caller says the update is wanted. Fetched bytes are cached under their hash, so a machine without a network still opens what it has seen, checked again
  * against the recorded hash. `fetch`, the cache and the hash book are injected (the browser passes its own; tests pass fakes), and a failure never leaves a half-written entry.

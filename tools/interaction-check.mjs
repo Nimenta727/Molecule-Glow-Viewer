@@ -1,4 +1,4 @@
-// D1 on a real complex (docs/PLUGIN_ROADMAP.md): Bacillus PS3 ATP synthase (6N2Y). The topology of its parts is known in advance and is a geometric fact the coordinates have to show: in the F1 head the three
+// D1 on a real complex (docs/PLUGINS.md): Bacillus PS3 ATP synthase (6N2Y). The topology of its parts is known in advance and is a geometric fact the coordinates have to show: in the F1 head the three
 // alpha and three beta subunits alternate round a ring, so every beta touches exactly two alphas and every alpha two betas (and the same-kind subunits do not touch each other); the c subunits form a ring of
 // ten, so each touches exactly two others. The contacts are computed from the coordinates only; the expectations come from the architecture of the enzyme, not from the numbers printed.
 // Usage: node tools/interaction-check.mjs <structures-dir> [--output file]

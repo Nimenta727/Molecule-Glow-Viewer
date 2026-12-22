@@ -1,25 +1,44 @@
-# Official KcsA mechanism
+# KcsA 钾通道播放器
 
-`org.glow.legacy-process.kcsa@1.0.0`, API 1, depends on `org.glow.structure@1.0.0`. Registers a player factory and a declarative panel. The application loads it through the trusted mechanism catalog; `.glow` packages contain data only.
+工具 ID：`org.glow.tool.channel-gating`，旧 ID `org.glow.legacy-process.kcsa` 仍可用。
 
-`factory.prepare({loaded,parse,loadAccession,signal})` obtains assembly 1 of 1K4C, 5VK6, 5VKE, 2HVK and 2ITD through the host adapters. The primary structure is reused. Four additional raw coordinate files, hashes and source metadata are committed together after successful preparation and are included in v2 exports. Reopening uses these files without fetching again. An unavailable required state leaves the static structure preview and an explicit diagnostic.
+通道随 pH 开关，K⁺ 逐个通过过滤器，可以加电压、改浓度、加阻断剂。
 
-`factory.create({model,scene,states,state})` produces the shared player interface plus `setParameters()` and `validateParameters()`. The panel declares pH, voltage, K concentrations, intracellular Na concentration, E71A/wild-type kinetics, TBA/Ba concentrations and separate clock factors. `save()` retains seed, time, playback rate and up to 1000 parameter interventions. Changing a parameter after rewinding replaces future interventions. Seeking and fixed stepping replay the same seeded event history. Teaching steps inspect captions/participants without forcing a stochastic event.
+## 用到的结构
 
-## Structure and kinetics
+| 条目 | 状态 | 与 1K4C 叠合 |
+|---|---|---|
+| 1K4C | 关闭（主结构） | — |
+| 5VK6 | 开放，E71A 突变体 | 0.428 Å |
+| 5VKE | 失活 | 0.666 Å |
+| 2HVK | TBA 阻断 | 0.080 Å |
+| 2ITD | Ba²⁺ 阻断 | 0.247 Å |
 
-The 24 chain permutations are tested against the four-chain pore region (author residues 60–80); fits above 2 Å fail. Verified RMSDs against the imported 1K4C tetramer are 0.428 Å (5VK6), 0.666 Å (5VKE), 0.080 Å (2HVK), and 0.247 Å (2ITD). Filter and cavity positions come from deposited K ions; blocker shapes/positions come from deposited TBA and Ba. A clearance-weighted grid search on aligned open-state residue coordinates finds both pore exits. Triangle, line and sphere representations deform through three measured conformations using a residue displacement field. Intermediate shapes, membrane and particle interpolation are teaching models.
+都取生物组装体 1，按孔区残基 60–80 叠合，超过 2 Å 就失败。离子和阻断剂的位置来自结构里的实测原子。五个结构全部就绪才写入场景；缺一个就只显示静态结构并说明。
 
-The rates and four-state knock-on cycle are ported from `src/sim/processes/kcsa.js`. The new engine is a continuous-time Markov chain on display time with two rate scales: gate/block rates use `gateSpeed`, and permeation rates use `ionSpeed × 1e-9`. Both are multiplied by the simulation speed. Unlike the classic animation, particle interpolation does not block either clock. Actual gate seconds and conducting permeation nanoseconds are displayed separately. Thus frame rate and drawing time do not alter flux.
+## 参数
 
-Current uses the four-state steady-state solution; the voltage factors obey detailed balance and reverse at `25.69 ln(Ko/Ki)` mV. Counters count stochastic transitions. The displayed open-channel current is conditional on an open, unblocked channel; instantaneous conducting current is zero when closed, inactivated or blocked. Open probability is measured in gate-clock time. These are teaching kinetics, not an atomistic MD trajectory or fitted experimental predictions. The open coordinate template is E71A even when the wild-type inactivation option is enabled.
+pH、电压 `V`、`Ki`、`Ko`、`Nai`、`Nao`、`TBA`、`Ba`、是否野生型 `wt`，以及两个时钟倍率 `ionSpeed`、`gateSpeed`。
 
-Since 4.4.8 `player.extras()` adds, without touching the snapshot (the golden trace), the free K⁺ and Na⁺ in the two baths (count = min(60, 0.4 × mM) as the classic; extracellular Na⁺ fixed at 140 mM, there is no control for it), the hydration shells (six waters around every ion in solution, gone in the filter) and the waters in the empty filter sites, and the curves of the last ten seconds (single-channel current, whether the channel conducts, E_K). The Viewer draws them. The bath ions do not exchange with the ions that enter or leave the pore (the classic takes an entering ion from the bath and gives a leaving one back), and they are placed by height and radius around the axis without a clearance test against the protein or the Fab. Cell-level station composition remains a later phase-four task.
+```js
+await glow.animate({ parameters: { pH: 4, V: 50, Ki: 140, Ko: 5 } });
+```
 
-## Verification
+中途改参数会记入历史，倒回后再改会作废之后的记录。同一种子得到同样的事件。
 
-Node tests cover reversal potential, 80–120 pS symmetric-concentration conductance, ensemble flux against analytic current (128 seeds), pH/block/inactivation responses, clock scaling, replay, parameter validation, resource rollback/reuse, cancellation and expired factories. Electron `GLOW_KCSA_SMOKE` covers real-coordinate representations, captions, parameter changes, voltage reversal, neutral-pH inhibition, fixed stepping, package round-trip, navigation, plugin disable/re-enable, and missing-state fallback. `GLOW_KCSA_CIF_DIR` may point to the five unchanged RCSB files for repeatable tests; they are not bundled in the repository.
+## 模型
 
-## Scientific acceptance
+- 门控和阻断用一个时钟，离子通过用另一个（纳秒级），分别显示。
+- 电流用四态循环的稳态解，在钾平衡电位处反转。显示的开放电流以通道打开且未被阻断为前提。
+- 门控链运行在通用随机过程引擎上（`plugins/simulation`）。
+- `player.extras()` 另外给出两侧的自由离子、水合壳和最近 10 秒的曲线。
 
-[scientific-card.json](scientific-card.json) records structure hashes, species/substitutions, equations, parameter units, clock semantics, evidence classes, literature and unresolved limitations. It ships with the trusted plugin. The [cross-implementation baseline](../../docs/parity/README.md) validates selected invariants, not full experimental or visual parity.
+## 与经典版不同
+
+- 离子动画不会让时钟停下来。
+- 两侧溶液里的离子与进出孔道的离子不交换。
+- `Nao` 只改变胞外离子数，不影响速率。
+
+## 边界
+
+速率是教学参数，不是拟合结果。选“野生型”时，开放形状仍来自 E71A。依据见 [scientific-card.json](scientific-card.json)，对照见 [parity](../../docs/parity/README.md)。
