@@ -81,7 +81,7 @@ export function checkParity({inventory=json('docs/feature-parity.json'),registry
     }
   }
   for(const plugin of mechanismPlugins)check(documentedPlugins.get(plugin.manifest.id)===plugin.manifest.version,'Installed mechanism lacks matching scientific card '+plugin.manifest.id);
-  const classic=json('desktop/scripts/regress-scenes.json');
+  const classic=json('tools/fixtures/classic-regress-scenes.json');
   const required=[...classic.list.map(x=>'scene.'+x.key),'rapid-switch','seed-7-kcsa','seed-7-atp-synthase','seed-7-translation','whole-cell-twice','return-navigation','pending-animation','failed-load-keeps-scene','bridge','rrna-length','particle-names'];
   for(const id of required)check(regressions.some(x=>x.id===id),'Dropped classic regression mapping '+id);
   for(const r of regressions){

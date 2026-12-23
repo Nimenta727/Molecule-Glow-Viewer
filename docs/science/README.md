@@ -1,19 +1,35 @@
-# 官方机制科学验证卡
+# 机制的科学依据
 
-| 插件 | 机器可读卡 | 适用范围 |
+每个机制有一张科学卡，写明结构来源与哈希、物种、方程、参数单位、时钟、假设、限制和文献。卡随插件发布，正文只在插件目录里。
+
+| 机制 | 科学卡 | 依据与边界 |
 |---|---|---|
-| ATP synthase | [atp-synthase.json](../../plugins/atp-synthase/scientific-card.json) | 6ZPO 牛线粒体 c8 教学播放器；质子账本通过，合成/释放计数语义和完整事件仍待比对 |
-| KcsA | [kcsa.json](../../plugins/kcsa/scientific-card.json) | 五套坐标、四态教学速率；速率/电流对照通过，随机时钟、区室、水合和曲线未追平 |
-| 呼吸链 | [respiratory-chain.card.json](../../plugins/simulation/works/respiratory-chain.card.json) | 5GUP 呼吸体＋6ZPO＋1HRC 组合教学场景；区室动力学与经典逐位一致，电子路径/泵编排未迁，未经专家审阅 |
-| 叶绿体 | [chloroplast.card.json](../../plugins/simulation/works/chloroplast.card.json) | 3JCU 光系统 II–LHCII；区室动力学与经典逐位一致，电子路径/泵编排未迁，未经专家审阅 |
-| AdK | [adenylate-kinase.json](../../plugins/adenylate-kinase/scientific-card.json) | 4AKE/1AKE A 链两态；闭合端相对 CORE 的域测量通过，反应动力学未迁移 |
+| ATP 合酶 | [卡](../../plugins/atp-synthase/scientific-card.json) | 6ZPO，牛线粒体，c8 环。每圈 8 H⁺ / 3 ATP 是教学计数 |
+| KcsA 通道 | [卡](../../plugins/kcsa/scientific-card.json) | 1K4C、5VK6、5VKE、2HVK、2ITD。开放态坐标是 E71A 突变体；速率是教学参数 |
+| 腺苷酸激酶 | [卡](../../plugins/adenylate-kinase/scientific-card.json) | 4AKE 开放、1AKE 闭合。只演示开合，不是催化动力学 |
+| 呼吸链 | [卡](../../plugins/simulation/works/respiratory-chain.card.json) | 5GUP + 6ZPO + 1HRC 拼合，相对位置是示意 |
+| 叶绿体光反应 | [卡](../../plugins/simulation/works/chloroplast.card.json) | 3JCU 等多个条目拼合，相对位置是示意 |
 
-[structures.json](structures.json)保留本轮 RCSB 技能查询的紧凑来源摘要；坐标 SHA-256 对应 [固定下载清单](../../tools/fixtures/structures.json)。没有把实体 1 一律当目标蛋白：KcsA 的实体 1 是 Fab，实际通道为实体 3；物种描述据此核对。5VK6 的条目标题明确为 E71A，不能因为 API 的 mutation count 为 0 就称其为野生型。[5VK6 记录](https://www.rcsb.org/structure/5VK6)
+**目前都是经过软件测试的教学模型，没有经过专业人员审阅。**
 
-三张卡都分别声明实验坐标、推导、建模与示意，以及参数/单位、时钟、方程、物种/代用构象、限制、原始结构文献和验证状态。文献提供结构来源，不自动验证代码中选择的动力学参数。当前均为有测试的教学模型，实验专业验收保持 pending。
+主要结构文献：[ATP 合酶，2020](https://doi.org/10.1073/pnas.2013998117)、[KcsA 门控构象，2017](https://doi.org/10.7554/eLife.28032)、[腺苷酸激酶开放态，1996](https://doi.org/10.1016/S0969-2126(96)00018-4)、[腺苷酸激酶与 Ap5A，1992](https://doi.org/10.1016/0022-2836(92)90582-5)。
 
-主要结构文献：[牛 ATP 合酶结构，2020](https://doi.org/10.1073/pnas.2013998117)；[KcsA 门控构象，2017](https://doi.org/10.7554/eLife.28032)；[AdK 开放结构，1996](https://doi.org/10.1016/S0969-2126(96)00018-4)及 [Ap5A 结合结构，1992](https://doi.org/10.1016/0022-2836(92)90582-5)。机器卡保存本轮核实的 DOI/PMID 和标题。
+[structures.json](structures.json) 是登记结构的来源摘要，工坊资源区由它生成。
 
-以后每个安装进受信机制目录的插件都必须有匹配插件 ID/版本的卡，校验器会检查。新增卡至少包含现有三卡的证据分类、结构身份、方程、参数单位、时钟、限制、文献、经典/新版源码和验证记录；不能复制“通过”状态而没有案例与数据。
+## 证据等级
 
-卡的唯一正文放在各插件目录的 `scientific-card.json`，通过完整官方插件复制规则进入桌面产物；此目录集中保存查询摘要和阅读索引，不复制第二份卡。
+| 等级 | 意思 | 例子 |
+|---|---|---|
+| 实验 | 沉积的坐标 | PDB 里的原子位置 |
+| 推导 | 由坐标算出 | 距离、叠合、接触 |
+| 建模 | 有模型假设 | 构象插值、动力学 |
+| 示意 | 为讲解而画 | 粒子路径、细胞布局 |
+
+## 新增科学卡
+
+机制播放器必须有与插件 ID、版本一致的卡，校验器会检查。注意：
+
+- 核对实体。KcsA 条目的实体 1 是 Fab 抗体，通道是实体 3。
+- 突变体照条目标题写。
+- 文献证明结构来源，不自动证明参数正确。
+- 没有案例和数据，不能写“通过”。

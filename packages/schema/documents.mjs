@@ -186,7 +186,7 @@ export const SCENE_SCHEMA = {
 };
 
 // ---- Scene v3: assets may reference immutable resources, and the scene carries the tool configurations that make it a "work".
-// v3 = v2 + `resource` on file/external assets + required `tools` and `resources`. See docs/CONTRACT_4.3.0.md §2, §4, §12.
+// v3 = v2 + `resource` on file/external assets + required `tools` and `resources`. See docs/ARCHITECTURE.md §2, §4, §7.
 const SEMVER = { type: 'string', pattern: '^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$' };
 const RESOURCE_REF = {
   type: 'object', additionalProperties: false, required: ['id', 'version', 'sha256'],

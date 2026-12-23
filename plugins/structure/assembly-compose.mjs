@@ -4,7 +4,7 @@ import { selectCoordinateAtoms } from './representation.mjs';
 import { complexFromStructure, validateComplex } from '../../packages/schema/complex.mjs';
 
 /**
- * Putting structures from different entries into one frame by superposing what they share (docs/PLUGIN_ROADMAP.md, C1). A new component (a factor, a ligand, another subunit) that was solved
+ * Putting structures from different entries into one frame by superposing what they share (docs/PLUGINS.md, C1). A new component (a factor, a ligand, another subunit) that was solved
  * together with a subunit the base also contains is carried over by fitting that shared subunit onto the base's copy; the transform it gets is recorded with the evidence for it (what was fitted,
  * how well, how many residues) and a report of steric clashes with the base. Nothing here claims the combination exists in nature: the evidence type is "derived", and the fit's quality is on the record.
  */

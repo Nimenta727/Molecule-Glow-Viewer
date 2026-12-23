@@ -4,7 +4,7 @@
 //   3. adenylate kinase, open (4AKE) and closed (1AKE) on one scene, core domains superposed, on the white paper look
 // Each work says what is computed and what is not; every analysis result is derived evidence. Usage: node tools/make-showcase-works.cjs <out-dir> [structures-dir]
 const { chromium } = require('playwright'); const fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
-const ROOT = path.resolve(__dirname, '..'), ORIGIN = 'http://localhost:8765', OUT = path.resolve(process.argv[2] || path.join(ROOT, 'workshop/community/packs')), FIX = path.resolve(process.argv[3] || path.join(ROOT, 'desktop/dist/smoke-structures'));
+const ROOT = path.resolve(__dirname, '..'), ORIGIN = 'http://localhost:8765', OUT = path.resolve(process.argv[2] || path.join(ROOT, 'workshop/community/packs')), FIX = path.resolve(process.argv[3] || path.join(ROOT, 'fixtures/structures'));
 const TYPES = { '.html': 'text/html', '.mjs': 'text/javascript', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
 const AUTHOR = { author: 'Molecule Glow 项目', license: 'CC-BY-4.0', updated: new Date().toISOString().slice(0, 10) };
 setTimeout(() => { console.error('the builder hung'); process.exit(1); }, 1500000).unref?.();
@@ -15,7 +15,7 @@ setTimeout(() => { console.error('the builder hung'); process.exit(1); }, 150000
     if (process.env.ONLY && !name.includes(process.env.ONLY)) return;
     const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     await context.route('**/*', (route) => { const url = new URL(route.request().url()), cdn = /^https:\/\/cdn\.jsdelivr\.net\/npm\/three@0\.160\.0\/(.+)$/.exec(url.href), rcsb = /^https:\/\/files\.rcsb\.org\/download\/([0-9A-Za-z]{4})\.cif$/.exec(url.href);
-      if (cdn) { const f = [path.join(ROOT, 'desktop/vendor/three', cdn[1]), path.join(ROOT, 'desktop/node_modules/three', cdn[1])].find((x) => fs.existsSync(x)) ?? ''; return fs.existsSync(f) ? route.fulfill({ status: 200, contentType: 'text/javascript', body: fs.readFileSync(f) }) : route.abort(); }
+      if (cdn) { const f = [path.join(ROOT, 'node_modules/three', cdn[1])].find((x) => fs.existsSync(x)) ?? ''; return fs.existsSync(f) ? route.fulfill({ status: 200, contentType: 'text/javascript', body: fs.readFileSync(f) }) : route.abort(); }
       if (rcsb) { const f = path.join(FIX, rcsb[1].toUpperCase() + '.cif'); return fs.existsSync(f) ? route.fulfill({ status: 200, contentType: 'text/plain', body: fs.readFileSync(f) }) : route.fulfill({ status: 404, body: 'nf' }); }
       if (url.origin !== ORIGIN) return route.abort(); const file = path.join(ROOT, decodeURIComponent(url.pathname));
       if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) return route.fulfill({ status: 404, body: 'nf' }); route.fulfill({ status: 200, contentType: TYPES[path.extname(file)] ?? 'application/octet-stream', body: fs.readFileSync(file) }); });

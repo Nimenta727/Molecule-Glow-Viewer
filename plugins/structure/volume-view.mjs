@@ -2,7 +2,7 @@ import { isosurface, suggestLevel, downsample, factorFor } from './density-map.m
 import { PRESENTATION_METERS_PER_ANGSTROM } from './representation.mjs';
 
 /**
- * A density map as something the viewport can draw (docs/PLUGIN_ROADMAP.md, B2): an isosurface and orthogonal slices as triangle meshes in the viewport's units, placed in the same frame as the
+ * A density map as something the viewport can draw (docs/PLUGINS.md, B2): an isosurface and orthogonal slices as triangle meshes in the viewport's units, placed in the same frame as the
  * structure (`frame.center` is the point of the structure's own coordinates, in Å, that sits at the viewport origin; the Viewer passes the centre of the structure it shows, or the map's centre when
  * there is none). Pure: the viewport gets `{ pos: Float32Array xyz, idx: Uint32Array, colors?: Float32Array rgb }`, the form its overlay mesh already takes.
  */

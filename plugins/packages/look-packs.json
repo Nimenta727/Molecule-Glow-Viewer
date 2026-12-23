@@ -69,7 +69,7 @@
   "license": "Apache-2.0",
   "author": "Molecule Glow 官方",
   "docs": [
-    "docs/routine/2026-11-22-ai-interface-and-look-packs.md"
+    "docs/PLUGINS.md"
   ],
   "tags": [
     "光影",

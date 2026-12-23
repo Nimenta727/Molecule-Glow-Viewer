@@ -1,5 +1,5 @@
 /**
- * Process models as declarations for the stochastic-process engine (docs/PLUGIN_ROADMAP.md, E1 to E4): a membrane transporter, a track-walking motor, a growing and shrinking filament and
+ * Process models as declarations for the stochastic-process engine (docs/PLUGINS.md, E1 to E4): a membrane transporter, a track-walking motor, a growing and shrinking filament and
  * general mass-action reaction networks. Each builder returns a plain declaration (the format of markov-model.mjs) that the existing engine runs, so determinism, seeding, schedules, replay and the process
  * panel come for free; what is new here is the models and their checks. Every model is a TEACHING MODEL with honest rate constants the author chooses: nothing here is a measured rate of any real
  * protein, and the preset values are round numbers picked to show the behaviour, not data. Each one is tested against its analytic answer by running the engine itself (the test files).

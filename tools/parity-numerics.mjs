@@ -18,7 +18,7 @@ export const SOURCES = ['src/sim/processes/kcsa.js','src/sim/processes/atp-synth
   'plugins/kcsa/kinetics.mjs','plugins/kcsa/config.mjs','plugins/atp-synthase/index.mjs','plugins/atp-synthase/config.mjs','plugins/adenylate-kinase/playback.mjs','plugins/motion/conformation-machine.mjs','plugins/motion/conformation-set.mjs',
   'plugins/adenylate-kinase/structure.mjs','plugins/adenylate-kinase/config.mjs','plugins/shared/work-config.mjs','plugins/shared/bindings.mjs','plugins/atp-synthase/tool.mjs','plugins/adenylate-kinase/tool.mjs','plugins/kcsa/tool.mjs','plugins/motion/conformation.mjs','plugins/motion/path.mjs','plugins/motion/vectors.mjs','plugins/structure/parser.mjs','plugins/structure/assembly.mjs','plugins/structure/alignment.mjs',
   'plugins/structure/representation.mjs','plugins/structure/functional-preview.mjs','plugins/structure/density-surface.mjs',
-  'desktop/package-lock.json','tools/parity-numerics.mjs'];
+  'package-lock.json','tools/parity-numerics.mjs'];
 export function analyticComparison() {
   // Execute the actual classic object methods. Never maintain a copied third kinetic model.
   const classic = vm.runInNewContext('({' + read(SOURCES[0]) + '}).kcsa', {}, {timeout:1000});
@@ -71,7 +71,7 @@ export async function compare({fixtures}={}) {
       if(hash(bytes)!==record.sha256)throw Error('Coordinate hash mismatch: '+id);
       result.fixtures.push(record);return parseMmcif(bytes.toString('utf8'));
     };
-    const THREE=await import(pathToFileURL(path.join(ROOT,'desktop/node_modules/three/build/three.module.js')));
+    const THREE=await import(pathToFileURL(path.join(ROOT,'node_modules/three/build/three.module.js')));
     const context=vm.createContext({THREE,IGNORE_LIGANDS:new Set(['HOH','WAT'])});
     for(const file of ['src/derived/geometry.js','src/data/parse.js','src/ui/ligand-focus.js'])vm.runInContext(read(file),context);
     const open=model('4AKE'),closed=model('1AKE');

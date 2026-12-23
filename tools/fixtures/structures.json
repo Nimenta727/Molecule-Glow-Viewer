@@ -1,6 +1,6 @@
 {
   "format": "glow-smoke-structures-v1",
-  "note": "Unmodified RCSB files used by release probes. Download separately; never bundled in the EXE. Hash changes require fixture review.",
+  "note": "Unmodified RCSB files used by the checks. Download separately; never committed. Hash changes require fixture review.",
   "structures": [
     {
       "id": "6ZPO",

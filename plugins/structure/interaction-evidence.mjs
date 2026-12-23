@@ -2,7 +2,7 @@ import { rotateVector } from './alignment.mjs';
 import { selectCoordinateAtoms } from './representation.mjs';
 
 /**
- * Who touches whom, and how well that is known (docs/PLUGIN_ROADMAP.md, D1). For two sets of chains it finds the interface (heavy-atom pairs closer than a cutoff, and the residues on each side), and for
+ * Who touches whom, and how well that is known (docs/PLUGINS.md, D1). For two sets of chains it finds the interface (heavy-atom pairs closer than a cutoff, and the residues on each side), and for
  * the members of a complex record (packages/schema/complex.mjs) it lists every interacting pair with an EVIDENCE LEVEL taken from where the two placements come from, so that a contact between two chains
  * that sit together in one deposited entry is not drawn the same way as one between a structure and another entry's factor that was only fitted next to it.
  *

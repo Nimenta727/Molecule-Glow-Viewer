@@ -1,8 +1,8 @@
-// C1 on real structures (docs/PLUGIN_ROADMAP.md): the assembly fit is compared with fits the project already trusts, and used the way it will be used.
+// C1 on real structures (docs/PLUGINS.md): the assembly fit is compared with fits the project already trusts, and used the way it will be used.
 //  1. adenylate kinase: the fit of 1AKE onto 4AKE over the CORE residues gives the RMSD the two-state player reports (plugins/adenylate-kinase/structure.mjs), and the Ap5A of 1AKE lands where the player puts it;
 //  2. maltose-binding protein: 1ANF onto 1OMP over the N domain gives 0.72 A (tools/second-pair-check.mjs), and the maltose carried into the open structure is checked for clashes;
 //  3. ATP synthase 6N2Y: the three beta chains fitted onto each other by sequence (they are the same protein): a sane fit, found by number and by sequence alike.
-// Usage: node tools/assembly-check.mjs <structures-dir> [--output file]   (node tools/fetch-smoke-structures.mjs --dir desktop/dist/smoke-structures)
+// Usage: node tools/assembly-check.mjs <structures-dir> [--output file]   (node tools/fetch-smoke-structures.mjs --dir fixtures/structures)
 import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';

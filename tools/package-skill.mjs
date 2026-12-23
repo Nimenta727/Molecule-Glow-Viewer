@@ -48,7 +48,7 @@ export async function verifySkill(bytes) {
   } finally {await reader.close();}
 }
 export async function packageSkill({output,allowDirty=false}={}) {
-  const version=JSON.parse(fs.readFileSync(path.join(ROOT,'desktop/package.json'),'utf8')).version;
+  const version=JSON.parse(fs.readFileSync(path.join(ROOT,'package.json'),'utf8')).version;
   const commit=execFileSync('git',['rev-parse','HEAD'],{cwd:ROOT,encoding:'utf8'}).trim();
   const dirty=spawnSync('git',['diff','--quiet','HEAD'],{cwd:ROOT}).status!==0||Boolean(execFileSync('git',['ls-files','--others','--exclude-standard'],{cwd:ROOT,encoding:'utf8'}).trim());
   if(dirty&&!allowDirty)throw Error('Skill release packaging requires a clean source commit');
@@ -60,7 +60,7 @@ export async function packageSkill({output,allowDirty=false}={}) {
   for(const file of files)await zip.add(PREFIX+file.path,new Uint8ArrayReader(file.bytes),options);
   await zip.add(PREFIX+'skill-manifest.json',new Uint8ArrayReader(new TextEncoder().encode(JSON.stringify(manifest,null,2)+'\n')),options);
   const bytes=await zip.close(),verification=await verifySkill(bytes);
-  const file=path.resolve(output??path.join(ROOT,'desktop/dist/release',`molecule-glow-viewer-skill-${version}.zip`));
+  const file=path.resolve(output??path.join(ROOT,'dist',`molecule-glow-viewer-skill-${version}.zip`));
   fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,bytes);
   return {file,bytes:bytes.length,sha256:digest(bytes),...verification};
 }

@@ -5,7 +5,7 @@
 // SHOT_W / SHOT_H set the page size (a smaller page renders faster), SHOT_PACE the animation pace (0.3-3).
 // Usage: node tools/work-shot.cjs <work-id> [output-dir] [seconds] [fixtures-dir]     e.g.  node tools/work-shot.cjs official.respiratory-chain.work docs/images 6
 const { chromium } = require('playwright'); const fs = require('node:fs'), path = require('node:path');
-const ROOT = path.resolve(__dirname, '..'), ORIGIN = 'http://localhost:8765', ID = process.argv[2], OUT = path.resolve(process.argv[3] || path.join(ROOT, 'docs/images')), SECONDS = 0, FIXTURES = path.resolve(process.argv[5] || path.join(ROOT, 'desktop/dist/smoke-structures'));
+const ROOT = path.resolve(__dirname, '..'), ORIGIN = 'http://localhost:8765', ID = process.argv[2], OUT = path.resolve(process.argv[3] || path.join(ROOT, 'docs/images')), SECONDS = 0, FIXTURES = path.resolve(process.argv[5] || path.join(ROOT, 'fixtures/structures'));
 if (!ID) { console.error('usage: node tools/work-shot.cjs <work-id> [output-dir] [seconds] [fixtures-dir]'); process.exit(2); }
 const TYPES = { '.html': 'text/html', '.mjs': 'text/javascript', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.glow': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml' };
 (async () => {
@@ -13,7 +13,7 @@ const TYPES = { '.html': 'text/html', '.mjs': 'text/javascript', '.js': 'text/ja
   const context = await browser.newContext({ viewport: { width: Number(process.env.SHOT_W || 1360), height: Number(process.env.SHOT_H || 900) }, deviceScaleFactor: 1 });
   await context.route('**/*', (route) => {
     const url = new URL(route.request().url()), cdn = /^https:\/\/cdn\.jsdelivr\.net\/npm\/three@0\.160\.0\/(.+)$/.exec(url.href), rcsb = /^https:\/\/files\.rcsb\.org\/download\/([0-9A-Za-z]{4})\.cif$/.exec(url.href);
-    if (cdn) { const f = [path.join(ROOT, 'desktop/vendor/three', cdn[1]), path.join(ROOT, 'desktop/node_modules/three', cdn[1])].find((file) => fs.existsSync(file)) ?? ''; return fs.existsSync(f) ? route.fulfill({ status: 200, contentType: 'text/javascript', body: fs.readFileSync(f) }) : route.abort(); }
+    if (cdn) { const f = [path.join(ROOT, 'node_modules/three', cdn[1])].find((file) => fs.existsSync(file)) ?? ''; return fs.existsSync(f) ? route.fulfill({ status: 200, contentType: 'text/javascript', body: fs.readFileSync(f) }) : route.abort(); }
     if (rcsb) { const f = path.join(FIXTURES, rcsb[1].toUpperCase() + '.cif'); if (fs.existsSync(f)) return route.fulfill({ status: 200, contentType: 'text/plain', body: fs.readFileSync(f) }); console.log('not pinned:', rcsb[1]); return route.fulfill({ status: 404, body: 'not pinned' }); }
     if (url.origin !== ORIGIN) return route.abort();
     const file = path.join(ROOT, decodeURIComponent(url.pathname));

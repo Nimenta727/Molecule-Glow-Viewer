@@ -21,6 +21,15 @@ function isVisible(object) {
 }
 
 const CYLINDER = new THREE.CylinderGeometry(1, 1, 1, 10, 1, true), UP = new THREE.Vector3(0, 1, 0);
+/** Lays one open cylinder of `radius` along each segment (a and b of each, 6 numbers). */
+function placeCylinders(mesh, positions, radius) {
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), mid = new THREE.Vector3(), dir = new THREE.Vector3(), q = new THREE.Quaternion(), scale = new THREE.Vector3(), m = new THREE.Matrix4();
+  for (let i = 0; i < positions.length / 6; i++) {
+    a.fromArray(positions, i * 6); b.fromArray(positions, i * 6 + 3); mid.addVectors(a, b).multiplyScalar(0.5); dir.subVectors(b, a);
+    const length = dir.length(); q.setFromUnitVectors(UP, length > 1e-9 ? dir.divideScalar(length) : UP);
+    m.compose(mid, q, scale.set(radius, Math.max(length, 1e-6), radius)); mesh.setMatrixAt(i, m);
+  }
+}
 function* renderables(asset, layers) {
   if (asset.kind === 'primitive') {
     const geometry = asset.shape === 'sphere' ? new THREE.SphereGeometry(0.5, 32, 20) : new THREE.BoxGeometry(1, 1, 1);
@@ -28,29 +37,32 @@ function* renderables(asset, layers) {
     return;
   }
   if (!layers) throw new Error(`Missing geometry: ${asset.id}`);
-  for (const { mode, positions, color: given, pointSize, pointTargets, radius, radii, ink, conformations, role, faded, normals } of layers) {
+  for (const { mode, positions, color: given, pointSize, pointTargets, radius, radii, ink, conformations, role, faded, normals, detail, atomTargets } of layers) {
     const color = typeof given === 'string' && /^[0-9a-f]{6}$/i.test(given) ? `#${given}` : given;   // a colour written without the leading # (the element tints of the sticks) is still a colour
     if (mode === 'spheres') {
-      const geometry = new THREE.SphereGeometry(1, 12, 8);
+      const low = detail === 'low', plain = low || detail === 'fine', geometry = low ? new THREE.SphereGeometry(1, 8, 6) : new THREE.SphereGeometry(1, 12, 8);   // single atoms: no ink shell; 'low': very many of them, coarser balls
       const surface = new THREE.InstancedMesh(geometry,
         new THREE.MeshStandardMaterial({ color, roughness: 0.84, depthTest: role !== 'functional-core' }), positions.length / 3);
-      const ink = new THREE.InstancedMesh(geometry.clone(),
+      if (plain) surface.userData.atomRadius = radius;
+      if (atomTargets) surface.userData.instanceTargets = atomTargets;   // every ball is one atom that can be picked
+      const ink = plain ? null : new THREE.InstancedMesh(geometry.clone(),
         new THREE.MeshBasicMaterial({ color: '#344151', side: THREE.BackSide, depthTest: role !== 'functional-core' }), positions.length / 3);
-      if (role === 'functional-core') { surface.renderOrder = 10; ink.renderOrder = 9; }
+      if (role === 'functional-core') { surface.renderOrder = 10; if (ink) ink.renderOrder = 9; }
       const transform = new THREE.Matrix4();
       const strokeScale = new THREE.Vector3(1.05, 1.05, 1.05);
       for (let i = 0; i < positions.length; i += 3) {
         const size = radii?.[i / 3] ?? radius;
         transform.makeScale(size, size, size).setPosition(positions[i], positions[i + 1], positions[i + 2]);
         surface.setMatrixAt(i / 3, transform);
+        if (!ink) continue;
         transform.scale(strokeScale);
         ink.setMatrixAt(i / 3, transform);
       }
-      ink.userData.outlineShell = true;   // the dark shell behind a sphere layer is part of the ink style; a glow look hides it
+      if (ink) ink.userData.outlineShell = true;   // the dark shell behind a sphere layer is part of the ink style; a glow look hides it
       yield surface;
-      yield ink;
+      if (ink) yield ink;
       if (conformations) {
-        for (const mesh of [surface, ink]) mesh.userData.conformation = {
+        for (const mesh of [surface, ink].filter(Boolean)) mesh.userData.conformation = {
           positions, states: conformations, radius, radii, outline: mesh === ink,
         };
       }
@@ -58,12 +70,8 @@ function* renderables(asset, layers) {
     }
     if (mode === 'cylinders') {   // bonds drawn as real sticks: one open cylinder per segment (positions: a and b of each segment, 6 numbers), shaded like the rest of the molecule
       const count = positions.length / 6, mesh = new THREE.InstancedMesh(CYLINDER, new THREE.MeshStandardMaterial({ color, roughness: 0.55, metalness: 0.0 }), count);
-      const a = new THREE.Vector3(), b = new THREE.Vector3(), mid = new THREE.Vector3(), dir = new THREE.Vector3(), q = new THREE.Quaternion(), scale = new THREE.Vector3(), m = new THREE.Matrix4();
-      for (let i = 0; i < count; i++) {
-        a.fromArray(positions, i * 6); b.fromArray(positions, i * 6 + 3); mid.addVectors(a, b).multiplyScalar(0.5); dir.subVectors(b, a);
-        const length = dir.length(); q.setFromUnitVectors(UP, length > 1e-9 ? dir.divideScalar(length) : UP);
-        m.compose(mid, q, scale.set(radius, Math.max(length, 1e-6), radius)); mesh.setMatrixAt(i, m);
-      }
+      placeCylinders(mesh, positions, radius);
+      if (conformations) mesh.userData.conformation = { states: conformations, cylinders: true, radius };
       mesh.userData.role = role; yield mesh; continue;
     }
     let geometry = new THREE.BufferGeometry();
@@ -783,10 +791,17 @@ export function createViewport(container, { onSelect, selectOnTap = false, Trans
       draw();
     });
   }
+  /** How strong the ink lines may be: full once an atom is about 18 pixels wide, none below 5. Scenes without single atoms always get the full lines. */
+  function inkDetail() {
+    const radius = active?.atomRadius;
+    if (!radius) return 1;
+    const height = renderer.domElement.height, distance = Math.max(camera.position.distanceTo(controls.target), 1e-3);
+    return THREE.MathUtils.smoothstep(radius * height / (distance * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) / renderer.getPixelRatio(), 5, 18);
+  }
   function draw() {
     updateInstanceSets();
     if (glow) glow.render();
-    else if (ink) ink.render();
+    else if (ink) ink.render(inkDetail());
     else renderer.render(scene, camera);
   }
   controls.addEventListener('change', invalidate);
@@ -857,6 +872,13 @@ export function createViewport(container, { onSelect, selectOnTap = false, Trans
     active.root.updateMatrixWorld(true);
     const hits = raycaster.intersectObjects(active.meshes, false).filter(({ object, index, point }) =>
       isVisible(object) && !clippedAt(object, point ?? new THREE.Vector3()));
+    // where atoms are drawn one by one the nearest ball is what was clicked, not the residue marker inside or behind it
+    const ball = hits.find(({ object, instanceId }) => object.userData.instanceTargets?.[instanceId]);
+    if (ball) {
+      const matrix = new THREE.Matrix4(); ball.object.getMatrixAt(ball.instanceId, matrix);
+      const at = new THREE.Vector3().setFromMatrixPosition(matrix).applyMatrix4(ball.object.matrixWorld).toArray();
+      return onSelect?.(ball.object.userData.nodeId ?? null, ball.object.userData.instanceTargets[ball.instanceId], at);
+    }
     const hit = hits.find(({ object, index }) => object.userData.pointTargets?.[index]) ?? hits[0];
     const target = hit?.object.userData.pointTargets?.[hit.index];
     const point = target && new THREE.Vector3()
@@ -939,6 +961,7 @@ export function createViewport(container, { onSelect, selectOnTap = false, Trans
           const objects = shared ? shared.map((mesh) => {
             const copy = mesh.clone(false);
             copy.userData.pointTargets = mesh.userData.pointTargets;
+            copy.userData.instanceTargets = mesh.userData.instanceTargets;
             return copy;
           }) : [...renderables(asset, geometryLayers.get(asset.id))];
           if (!shared) templates.set(asset.id, objects);
@@ -954,6 +977,7 @@ export function createViewport(container, { onSelect, selectOnTap = false, Trans
         if (!parent) throw new Error(`Missing parent: ${node.parentId}`);
         parent.add(groups.get(node.id));
       }
+      handle.atomRadius = meshes.find(({ userData }) => userData.atomRadius)?.userData.atomRadius;
       handle.pose = new Map(document.nodes.map((node) => [node.id, node.transform]));
       const bounds = new THREE.Box3().setFromObject(root);
       if (!bounds.isEmpty()) {
@@ -1031,7 +1055,10 @@ export function createViewport(container, { onSelect, selectOnTap = false, Trans
         phase.weights.reduce((sum, weight, state) => sum + weight * morph.states[state][i], 0)) : morph.states[phase.from];
       const b = phase.weights ? a : morph.states[phase.to ?? (phase.from + 1) % 3];
       const fraction = phase.weights ? 0 : phase.fraction;
-      if (mesh.isInstancedMesh) {
+      if (morph.cylinders) {
+        placeCylinders(mesh, Float32Array.from(a, (value, i) => value + (b[i] - value) * fraction), morph.radius);
+        mesh.instanceMatrix.needsUpdate = true;
+      } else if (mesh.isInstancedMesh) {
         const matrix = new THREE.Matrix4();
         for (let i = 0; i < a.length; i += 3) {
           const radius = (morph.radii?.[i / 3] ?? morph.radius) * (morph.outline ? 1.05 : 1);
@@ -1407,7 +1434,7 @@ export function createViewport(container, { onSelect, selectOnTap = false, Trans
     get renderStyle() { return glow ? 'glow' : ink ? ink.style.id : 'plain'; },
     /** What the renderer holds right now (for leak checks across scene loads): GPU geometries and textures, compiled programs, and the number of objects in the scene graph. */
     stats() {
-      // read-only render statistics, for leak checks and for sizing scenes (docs/PLUGIN_ROADMAP.md). The drawn load is counted from the scene (visible objects, instances included):
+      // read-only render statistics, for leak checks and for sizing scenes (docs/PLUGINS.md). The drawn load is counted from the scene (visible objects, instances included):
       // three.js resets its own per-render counters on every pass, and the last pass is a full-screen quad.
       let objects = 0, triangles = 0, points = 0, lines = 0, drawables = 0;
       scene.traverse((object) => {

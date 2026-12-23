@@ -3,7 +3,7 @@ import { SchemaValidationError } from './errors.mjs';
 
 /**
  * Resources are immutable raw material (structures, ligands, sequences) with identity, source and licence.
- * See docs/CONTRACT_4.3.0.md §2. Scene documents will reference them by { id, version, sha256 }.
+ * See docs/ARCHITECTURE.md §2. Scene documents will reference them by { id, version, sha256 }.
  */
 const ID = { type: 'string', pattern: '^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$' };
 const SHA256 = { type: 'string', pattern: '^[a-f0-9]{64}$' };
@@ -167,7 +167,7 @@ export function createResourceStore() {
 }
 
 /**
- * A predicted structure as a resource (docs/PLUGIN_ROADMAP.md, A1). `provider` names where it comes from ('alphafold' for the AlphaFold database); `accession` is that provider's id
+ * A predicted structure as a resource (docs/PLUGINS.md, A1). `provider` names where it comes from ('alphafold' for the AlphaFold database); `accession` is that provider's id
  * (for example AF-P69441-F1). The record says plainly that it is a prediction and where the confidence is. The licence is what the caller states: the AlphaFold database publishes under
  * CC BY 4.0 as the author understands it, which has not been checked against the database's current terms, so it is an argument, not a default.
  */
@@ -189,7 +189,7 @@ export const predictionEvidence = (record) => ({ type: 'modelled', resourceId: r
   citation: `${record.source.accession}：${record.prediction.method} 预测的结构，不是实验测定的。颜色或形状的可信程度要看每个残基的置信度（${record.prediction.confidence.metric}）。` });
 
 /**
- * A density map as a resource (docs/PLUGIN_ROADMAP.md, A2): its grid (so a reader can place it), where it comes from, and a contour level that says whether it is the depositor's or only a starting
+ * A density map as a resource (docs/PLUGINS.md, A2): its grid (so a reader can place it), where it comes from, and a contour level that says whether it is the depositor's or only a starting
  * heuristic. `map` is what parseMrc returned. The licence is stated by the caller (EMDB entries are CC0 as the author understands it, which is not checked here).
  */
 export function describeMapResource({ provider, accession, sha256, bytes, path, map, license, credit, url, contour, mediaType = 'application/x-mrc', embedAllowed = true }) {

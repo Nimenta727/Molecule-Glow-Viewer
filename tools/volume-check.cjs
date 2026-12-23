@@ -1,8 +1,8 @@
-// Real-browser check of density maps (docs/PLUGIN_ROADMAP.md A2 + B2). No real EMDB map is reachable from here, so the map is SIMULATED: the real alpha-carbon coordinates of E. coli adenylate kinase
+// Real-browser check of density maps (docs/PLUGINS.md A2 + B2). No real EMDB map is reachable from here, so the map is SIMULATED: the real alpha-carbon coordinates of E. coli adenylate kinase
 // (4AKE chain A) blurred with 5 Å gaussians onto a 2 Å grid and written as an MRC file. It is a test of the software (reading the file, placing the surface in the structure's frame, the level, a slice,
-// clearing), not of any experiment. Usage: node tools/volume-check.cjs [structures-dir]   (node tools/fetch-smoke-structures.mjs --dir desktop/dist/smoke-structures; Playwright with Chromium)
+// clearing), not of any experiment. Usage: node tools/volume-check.cjs [structures-dir]   (node tools/fetch-smoke-structures.mjs --dir fixtures/structures; Playwright with Chromium)
 const { chromium } = require('playwright'); const fs = require('node:fs'), path = require('node:path'), os = require('node:os'), assert = require('node:assert/strict');
-const ROOT = path.resolve(__dirname, '..'), ORIGIN = 'http://localhost:8765', FIXTURES = path.resolve(process.argv[2] || path.join(ROOT, 'desktop/dist/smoke-structures'));
+const ROOT = path.resolve(__dirname, '..'), ORIGIN = 'http://localhost:8765', FIXTURES = path.resolve(process.argv[2] || path.join(ROOT, 'fixtures/structures'));
 const TYPES = { '.html': 'text/html', '.mjs': 'text/javascript', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
 function simulatedMap() {
   const atoms = fs.readFileSync(path.join(FIXTURES, '4AKE.cif'), 'utf8').split('\n').filter((l) => /^ATOM\s/.test(l)).map((l) => l.trim().split(/\s+/)).filter((f) => f[3] === 'CA' && f[6] === 'A').map((f) => [Number(f[10]), Number(f[11]), Number(f[12])]);
@@ -23,7 +23,7 @@ function simulatedMap() {
   const context = await browser.newContext({ viewport: { width: 1100, height: 760 } });
   await context.route('**/*', (route) => {
     const url = new URL(route.request().url()), cdn = /^https:\/\/cdn\.jsdelivr\.net\/npm\/three@0\.160\.0\/(.+)$/.exec(url.href), rcsb = /^https:\/\/files\.rcsb\.org\/download\/([0-9A-Za-z]{4})\.cif$/.exec(url.href);
-    if (cdn) { const f = [path.join(ROOT, 'desktop/vendor/three', cdn[1]), path.join(ROOT, 'desktop/node_modules/three', cdn[1])].find((file) => fs.existsSync(file)) ?? ''; return fs.existsSync(f) ? route.fulfill({ status: 200, contentType: 'text/javascript', body: fs.readFileSync(f) }) : route.abort(); }
+    if (cdn) { const f = [path.join(ROOT, 'node_modules/three', cdn[1])].find((file) => fs.existsSync(file)) ?? ''; return fs.existsSync(f) ? route.fulfill({ status: 200, contentType: 'text/javascript', body: fs.readFileSync(f) }) : route.abort(); }
     if (rcsb) { const f = path.join(FIXTURES, rcsb[1].toUpperCase() + '.cif'); return fs.existsSync(f) ? route.fulfill({ status: 200, contentType: 'text/plain', body: fs.readFileSync(f) }) : route.fulfill({ status: 404, body: 'not pinned' }); }
     if (url.origin !== ORIGIN) return route.abort();
     const file = path.join(ROOT, decodeURIComponent(url.pathname));

@@ -4,7 +4,7 @@
  * file and ask for the layers of each chain node in the representation they show.
  */
 export const STRUCTURE_FILE_TYPES = Object.freeze(['chemical/x-mmcif', 'chemical/x-pdb']);
-export const STRUCTURE_STYLES = Object.freeze(['cartoon', 'backbone', 'blob', 'functional', 'surface', 'spacefill']);
+export const STRUCTURE_STYLES = Object.freeze(['cartoon', 'backbone', 'blob', 'functional', 'surface', 'spacefill', 'original']);
 const STYLE_SET = new Set(STRUCTURE_STYLES);
 const STRUCTURE = 'org.glow.structure';
 
@@ -21,6 +21,7 @@ export const structureSources = (scene) => scene.assets.filter(({ kind, mediaTyp
  *            representation (cartoon, backbone, blob) draws it itself; layers that carry a residue colour are `pinned` and keep it when a chain-wide colour is applied.
  *   residueColor  optional (group, atom) -> colour string or undefined: the colour of one residue (`atom` is the residue's first atom); only the blob representation, which has one sphere per
  *            residue, can show it. The sphere layer is split by colour; a layer that carries conformations is left whole.
+ * In the 'original' style the chains that have no node of their own (water; the small groups an import leaves out above its limit) are drawn with a node of the same chain, so nothing in the file is lost.
  * A preview that cannot be matched to a group keeps its preview geometry. Returns { layers, representationSource }.
  */
 /** The layers of one chain group with its blob spheres split by residue colour. Everything else is returned as it is. */
@@ -62,12 +63,15 @@ export function buildStructureLayers({ scene, models, layers, build, style, defa
       }
       return builds.get(mode);
     };
+    const placed = new Set(), hosts = new Map();
     for (const [index, asset] of previews.entries()) {
       const metadata = nodesByAsset.get(asset.id)?.extensions?.[STRUCTURE];
       const effective = STYLE_SET.has(asset.provenance.legacyStyle) ? asset.provenance.legacyStyle : chosen;
       const { byKey, groups } = built(effective);
       const group = metadata?.chainKey ? byKey.get(metadata.chainKey) : groups[index];
       if (!group || metadata?.sourceAssetId !== source.id || metadata.chainId !== group.chainId) continue;
+      placed.add(group.key);
+      if (effective === 'original') hosts.set(group.key, asset.id);
       for (const targets of group.pointTargets) for (const target of targets ?? []) onTarget?.(target, source, source === sources[0]);
       const tint = recolor?.(group, groups.indexOf(group), groups.length) ?? asset.provenance.legacyColor;
       const mapped = group.layers.map((layer, layerIndex) => ({
@@ -75,7 +79,19 @@ export function buildStructureLayers({ scene, models, layers, build, style, defa
         ...(tint && !layer.pinned && layer.mode !== 'points' && layer.role !== 'functional-core' ? { color: tint } : {}),
         pointTargets: group.pointTargets[layerIndex],
       }));
+      for (const { atomTargets } of mapped) for (const target of atomTargets ?? []) target.sourceAssetId = source.id;
       layers.set(asset.id, residueColor ? splitByResidueColor(mapped, group, residueColor) : mapped);
+    }
+    if (chosen !== 'original' || !hosts.size) continue;
+    const omitted = Boolean(source.provenance?.omittedPreviewGroups);
+    for (const group of built('original').groups) {
+      if (placed.has(group.key) || !(group.hostKey || omitted)) continue;   // a chain the author removed stays removed
+      const host = hosts.get(group.hostKey) ?? (omitted && !group.hostKey ? hosts.get(built('original').groups.find((other) => hosts.has(other.key) && other.chainId === group.chainId)?.key) ?? [...hosts.values()][0] : undefined);
+      if (!host) continue;
+      const extra = group.layers.map((layer, i) => ({ ...layer, representationStyle: 'original', pointTargets: group.pointTargets[i] }));
+      for (const targets of group.pointTargets) for (const target of targets ?? []) onTarget?.(target, source, source === sources[0]);
+      for (const { atomTargets } of extra) for (const target of atomTargets ?? []) target.sourceAssetId = source.id;
+      layers.set(host, [...layers.get(host), ...extra]);
     }
   }
   return { layers, representationSource };

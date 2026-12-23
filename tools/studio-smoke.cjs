@@ -1,3 +1,5 @@
+// The Studio's authoring round trip in a real browser: import, edit, undo, keyframes, notes, save and reopen the project, export the scene and play it in the Viewer.
+//   node tools/studio-smoke.cjs        (Playwright with Chromium; CHANNEL=chrome uses the installed Chrome; GLOW_M1_SCREENSHOTS, GLOW_M3_SCREENSHOTS=<folder> add the navigation checks)
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -5,7 +7,7 @@ const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const { pathToFileURL } = require('node:url');
 const repo = path.resolve(__dirname, '..');
-const { app, BrowserWindow, session } = require('electron');
+const { app, BrowserWindow, session } = require('./browser-window.cjs');
 
 const mime = { '.html': 'text/html', '.mjs': 'text/javascript', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
 const server = http.createServer((req, res) => {
@@ -35,7 +37,7 @@ const server = http.createServer((req, res) => {
     return;
   }
   const file = path.resolve(repo, `.${pathname}`);
-  const allowed = /^\/(apps|packages|plugins|src|desktop\/vendor|node_modules)\//.test(pathname);
+  const allowed = /^\/(apps|packages|plugins|src|node_modules)\//.test(pathname);
   if (!allowed || !file.startsWith(repo + path.sep) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
     res.writeHead(404).end('Not found'); return;
   }
@@ -1034,7 +1036,7 @@ async function run() {
       return;
     }
     if (url.hostname === 'cdn.jsdelivr.net' && url.pathname.includes('/three@0.160.0/')) {
-      callback({ redirectURL: `http://127.0.0.1:${port}/desktop/vendor/three/${url.pathname.split('/three@0.160.0/')[1]}` });
+      callback({ redirectURL: `http://127.0.0.1:${port}/node_modules/three/${url.pathname.split('/three@0.160.0/')[1]}` });
       return;
     }
     if (!['127.0.0.1', 'localhost'].includes(url.hostname) && url.protocol !== 'blob:') {
@@ -1110,7 +1112,7 @@ async function run() {
       const selected = await run("glow.select({chainId:'A',residueId:'130'})");
       assert.equal(selected.highlighted.residueId, '130');
       const markerCenter = (data) => {
-        const image = require('electron').nativeImage.createFromDataURL(data), pixels = image.toBitmap(), width = image.getSize().width;
+        const image = require('./browser-window.cjs').nativeImage.createFromDataURL(data), pixels = image.toBitmap(), width = image.getSize().width;
         let x = 0, y = 0, count = 0;
         for (let i = 0; i < pixels.length; i += 4) if (pixels[i + 2] > 210 && pixels[i + 1] > 130 && pixels[i + 1] < 185 && pixels[i] < 70) {
           x += i / 4 % width; y += Math.floor(i / 4 / width); count++;

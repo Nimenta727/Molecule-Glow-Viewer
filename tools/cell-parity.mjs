@@ -8,7 +8,7 @@ import { ECOLI, capsuleFrame, capsuleSurface, cellFrameAt } from '../plugins/sim
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const out = process.argv.includes('--output') ? process.argv[process.argv.indexOf('--output') + 1] : null;
-const THREE = await import(pathToFileURL(path.join(ROOT, 'desktop/node_modules/three/build/three.module.js')));
+const THREE = await import(pathToFileURL(path.join(ROOT, 'node_modules/three/build/three.module.js')));
 const V = (p) => new THREE.Vector3(...p);
 const lines = []; let bad = 0, total = 0;
 const check = (what, same, detail) => { total++; if (!same) bad++; lines.push(`${same ? 'ok  ' : 'DIFF'} ${what}${same ? '' : ' — ' + detail}`); };

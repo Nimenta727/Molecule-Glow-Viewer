@@ -2,7 +2,7 @@ import { SOLUTION_TOOL, solutionToolDescriptor } from './solution-tool.mjs';
 
 export const MOTION_PLUGIN = 'org.glow.motion';
 /**
- * The motion plugin (physical package of CONTRACT_4.3.0 §3; the conformation, spin and path algorithms in this folder join it as they become tools). First
+ * The motion plugin (physical package of docs/ARCHITECTURE.md §3; the conformation, spin and path algorithms in this folder join it as they become tools). First
  * tool: the solution particles. It registers data only: the Viewer draws the layer, Studio edits the configuration.
  */
 export const motionPlugin = {

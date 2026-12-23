@@ -13,7 +13,7 @@ import { createOccupancy, brownPath, catmullRom, boxRegion, shellRegion, Particl
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const dir = process.argv[2], out = process.argv.includes('--output') ? process.argv[process.argv.indexOf('--output') + 1] : null;
 if (!dir) { console.error('usage: node tools/particles-parity.mjs <structures-dir> [--output file]'); process.exit(2); }
-const THREE = await import(pathToFileURL(path.join(ROOT, 'desktop/node_modules/three/build/three.module.js')));
+const THREE = await import(pathToFileURL(path.join(ROOT, 'node_modules/three/build/three.module.js')));
 const V = (p) => new THREE.Vector3(...p);
 
 const ctx = vm.createContext({ THREE, console, Math });

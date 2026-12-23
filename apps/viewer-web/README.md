@@ -1,35 +1,62 @@
-# Glow Viewer
+# 新 Viewer
 
-运行仓库根目录的静态服务器。
+用来看结构和播放作品。使用方法见[根目录说明](../../README.md)，能力与限制见 [STATUS](../../docs/STATUS.md)，命令见 [VIEWER_COMMAND_API](../../docs/VIEWER_COMMAND_API.md)。
 
-```sh
+## 运行
+
+```bash
 npm ci
-python -m http.server --bind 127.0.0.1 8000
+python -m http.server --bind 127.0.0.1 8000   # 在仓库根目录
 ```
 
-打开 `http://localhost:8000/apps/viewer-web/`。此入口通过 HTTPS 加载与旧版相同版本的 Three.js。启动后会打开内置的基础几何示例，可以旋转视角、选中对象、播放和拖动时间线。
+打开 `http://localhost:8000/apps/viewer-web/`。要看分子，先启用“官方结构插件”。
 
-用「保存」下载 `.glow` v2 场景包，再用「关闭」和「打开」验证本地往返。也可以打开 P1 的原型 JSON。旧版 `.glow` v1 支持读入并迁移为 v2，必要时提供旧版查看器链接。文件格式和依赖行为见 [归档的包与插件契约](../../docs/history/PLATFORM_2_0_PACKAGE_AND_PLUGINS.md)。
+| 地址参数 | 作用 |
+|---|---|
+| `?startup=skip` | 跳过启动动画 |
+| `?work=<作品 id>` | 打开工坊里的作品 |
+| `?embed=1` | 打开嵌入消息桥，仍需用户授权 |
 
-在「结构插件」面板启用官方插件后，可打开本地 PDB 或 mmCIF，也可输入 RCSB 编号。用链和残基字段核对结构选取。保存的 v2 文件包含原始字节、来源和独立几何预览，关闭插件后仍能查看预览。缎带按已有结构注释着色，渲染使用首个模型和确定性的备用位置规则。预览采用示意比例，原始坐标以 Å 保留。
+## 边改边看
 
-在仓库根目录运行 Core 测试与旧版构建检查。
-
-```sh
-node --test packages/core/test packages/schema/test packages/plugin-host/test packages/legacy-compat/test plugins/structure/test plugins/rcsb/test
-node tools/build.mjs --check
+```bash
+npm run dev   # 在仓库根目录；会打开新 Viewer，终端里也列出 Studio 和经典版的地址
 ```
 
-Electron 33.4.11 实测覆盖播放、暂停、跳转、v2 下载和重开、无效文件保留当前场景，以及换成空场景后旧几何体消失。另测了旧 v1 导入提示，以及缺少插件时仍能显示 v2 包中的通用几何。验收使用本地的同版本 Three.js 文件。
+保存源文件后，打开的网页会自己更新：
 
-P3 以 4HHB 对照旧版解析器。PDB 和 mmCIF 的首个模型各有 4,779 条原子记录，原始坐标及作者链、残基编号一致。通过 RCSB 适配器实测下载的 mmCIF 与本地样本共 772,198 字节，内容一致。
+| 改了什么 | 结果 |
+|---|---|
+| `apps/`、`packages/`、`plugins/`、`workshop/` | 刷新，并恢复打开的内容、视角和所在的面板页 |
+| `src/` | 先重新构建经典版（会改写 `web/` 和 `skill/assets/`），再刷新 |
+| `.css` | 直接换上新样式，不刷新 |
+| 代码有语法错误 | 不刷新，网页顶部显示出错的文件和行号；改好后再更新 |
 
-结构插件启用后，可在结构示意、主链、墨线团块、功能分区和低分辨率表面之间切换。表面复用经典 Gaussian 密度与 surface nets 方法，以 12 Å 分辨率和残基体积确定轮廓。功能分区标示配体邻域及场景指定的核心。可在「部件显隐」逐项切换表示，附加组件也使用各自的结构模型。点击残基或配体会高亮并聚焦，同时显示作者和标签编号。选中配体后可查看当前坐标中 4 Å 内的邻近残基。以 `.glow` 保存会保留当前表示、镜头和选择。缺少结构插件时，包内仍提供结构预览。
+- 恢复的是作品本身，包括它保存的表示和颜色。改的是“默认值”时，要重新打开结构才看得到。
+- 撤销记录、没提交的输入框不保留。内容没法保存时不会自动刷新，由你决定。
+- 插件清单和工坊内容仍要先重新生成目录。
+- 只在本机可访问，不进发布包。代码在 `tools/dev-server.mjs` 和 `tools/dev-client.js`，检查用 `tools/dev-reload-check.cjs`。
 
-勾选「导入时使用生物组装体」会应用 mmCIF 的沉积变换或 PDB `REMARK 350`，优先使用组装体 1。文件缺少可用变换时显示原始坐标和原因。保存保留原始文件、实际使用的组装体编号和预览；拾取信息显示组装副本身份。
+## 主要文件
 
-旧 `.glow` v1 会从内嵌坐标或第一个 RCSB 编号恢复主结构，并加载 `components` 声明的附加结构。RCSB 主结构沿用旧包的组装体开关。预览复用部件名称、指定配色、方向、锚点与复制规则，支持按部件显隐和保存重开。旧版 `reps` 的简化和表面覆盖接入功能分区及低分辨率表面。找不到锚点或超过预览容量时会显示诊断。完整坐标超过下载上限时，会尝试使用 RCSB ModelServer 的 Cα/P 预览。
+| 文件 | 职责 |
+|---|---|
+| `main.mjs` | 载入、界面和各模块的接线 |
+| `scene-io.mjs` | 打开与保存场景、旧包迁移 |
+| `command-api.mjs`、`viewer-commands.mjs` | 命令队列与命令实现 |
+| `mechanism-runtime.mjs` | 播放器接线 |
+| `view-panel.mjs` | “查看”和“视角”页 |
+| `data-animation.mjs`、`process-panel.mjs`、`composition-panel.mjs`、`particle-flow.mjs` | 作品工具的运行面板 |
+| `site-view.mjs`、`take-apart.mjs`、`sequence-bar.mjs`、`state-morph.mjs`、`membrane-view.mjs` | 结构分析与操作 |
+| `ribosome-view.mjs`、`cell-view.mjs` | 核糖体与整个细胞的画面 |
 
-官方 ATP 合酶包可启用随应用提供的播放器。该播放器适用于 c8 环、三个 β 亚基的结构，提供转子、实测 β 构象插值、带名称的 H⁺/ADP/Pi/ATP、步骤、字幕、读数和事件。播放、暂停、固定单步、拖动时间线、倍率、转速和种子可在宿主面板操作。转速变更保存于播放状态，倒回和重开会重现相同结果。系统、蛋白质与机理导航使用同一结构；进入机理再返回会恢复镜头和选择。关闭播放器保留结构及包数据，并提示所需能力。
+`main.mjs` 已经过大，新功能请写成单独的模块再接进来。
 
-使用 Electron 运行 `tools/studio-smoke.cjs`，设置 `GLOW_ATP_SMOKE` 为截图目录可复验。可选 `GLOW_ATP_CIF` 指向已从 RCSB 下载的真实 6ZPO 文件，供重复验收使用相同坐标。
+## 约定
+
+- 计算放在 `plugins/`，这里只做界面和接线。
+- 载入先准备好全部内容再替换当前场景；失败时保留原场景。
+- 用户做的外观改动要随场景保存，重开后一致。
+- 插件停用后，保留配置和包内预览，并说明缺什么。
+
+测试：`npm test`；界面改动另跑 `tools/viewer-*-check.cjs`。

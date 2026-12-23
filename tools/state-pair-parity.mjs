@@ -12,7 +12,7 @@ const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const dir = process.argv[2], out = process.argv.includes('--output') ? process.argv[process.argv.indexOf('--output') + 1] : null;
 if (!dir) { console.error('usage: node tools/state-pair-parity.mjs <structures-dir> [--output file]'); process.exit(2); }
-const THREE = await import(pathToFileURL(path.join(ROOT, 'desktop/node_modules/three/build/three.module.js')));
+const THREE = await import(pathToFileURL(path.join(ROOT, 'node_modules/three/build/three.module.js')));
 
 const loadScene = read('src/core/load-scene.js');
 const i = loadScene.indexOf('const B = keepChains(entryB);'), j = loadScene.indexOf('// ---- orientation', i);

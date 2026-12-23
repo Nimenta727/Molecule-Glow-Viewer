@@ -14,7 +14,7 @@ const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 const arg = (name) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : null);
 const dir = process.argv[2], out = arg('--output');
 if (!dir) { console.error('usage: node tools/entry-alignment-parity.mjs <structures-dir> [--three file] [--output file]'); process.exit(2); }
-const THREE = await import(pathToFileURL(arg('--three') ?? path.join(ROOT, 'desktop/node_modules/three/build/three.module.js')));
+const THREE = await import(pathToFileURL(arg('--three') ?? path.join(ROOT, 'node_modules/three/build/three.module.js')));
 const lines = []; let bad = 0, total = 0;
 const check = (what, same, detail) => { total++; if (!same) bad++; lines.push(`${same ? 'ok  ' : 'DIFF'} ${what}${same ? '' : ' — ' + detail}`); };
 const fetchText = async (url) => { const r = await fetch(url); if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`); return r.text(); };

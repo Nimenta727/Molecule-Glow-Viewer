@@ -133,8 +133,11 @@ export function createInkRenderer({ renderer, scene, camera, style = CORE_INK, g
     get style() { return current; },
     setStyle: apply,
     setSize(width, height) { composer.setSize(width, height); },
-    render() {
+    /** `detail` (0..1) weakens the lines and the shading: from far away the lines around single atoms would be wider than the atoms and turn the molecule into a black patch. */
+    render(detail = 1) {
       const { distance, radius } = getFocus();
+      pass.uniforms.uLine.value = current.line * detail;
+      pass.uniforms.uShade.value = current.shade * (0.35 + 0.65 * detail);
       const unit = Math.max(distance * UNIT_PER_DISTANCE, 1e-6);
       const R = Math.max(radius, distance * 0.2) / unit;
       const d = distance / unit;

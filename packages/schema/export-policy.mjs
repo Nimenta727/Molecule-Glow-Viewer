@@ -1,7 +1,7 @@
 import { sha256Hex } from './resource.mjs';
 
 /**
- * Export policy for scene packages (docs/CONTRACT_4.3.0.md §2 "offline copy"): which resource bytes may travel inside a package.
+ * Export policy for scene packages (docs/ARCHITECTURE.md §2 "offline copy"): which resource bytes may travel inside a package.
  *
  *   mode 'project' (default) — your own save: every byte stays, nothing changes (a file you opened locally is yours to keep).
  *   mode 'publish'           — a package to hand to others: a resource whose record says `embedAllowed: false` does not carry its bytes.

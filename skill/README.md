@@ -1,15 +1,30 @@
-# 制作 Skill · 0.13.0
+# 制作 Skill
 
-为 Claude Code、Codex 或其他支持 SKILL.md 的工具提供分子场景制作指导。入口是 [SKILL.md](SKILL.md)，最新平台说明在 [platform.md](references/platform.md)，功能工具配置与新增工具流程在 [tools.md](references/tools.md)。
+教 AI 工具（Claude Code、Codex 等）用分子光影制作场景和开发插件。入口是 [SKILL.md](SKILL.md)。
 
-从 [Desktop 0.9.0 Release](https://github.com/Nimenta727/molecule-glow-viewer/releases/tag/desktop-v0.13.0)下载 Skill ZIP，解压后的 molecule-glow-viewer 文件夹包含 SKILL.md、references 和 assets。按所用工具的 Skill 安装方式放入技能目录；例如 Codex 的 ~/.codex/skills/ 或 Claude Code 的 ~/.claude/skills/。也可直接让工具读取仓库 skill/SKILL.md。
+## 安装
 
-| 使用方式 | 所需内容 |
+从[发行页](https://github.com/Nimenta727/molecule-glow-viewer/releases/latest)下载 Skill ZIP，解压后把 `molecule-glow-viewer` 文件夹放进技能目录：
+
+- Claude Code：`~/.claude/skills/`
+- Codex：`~/.codex/skills/`
+
+也可以让工具直接读仓库里的 `skill/SKILL.md`。
+
+## 内容
+
+| 路径 | 内容 |
 |---|---|
-| 独立经典演示/场景制作 | assets/index.html（viewer.html 同构建）与 dev.html；首次运行需要 Three.js CDN、RCSB 或本地结构文件 |
-| 主体＋官方插件开发 | 本仓库 apps/packages/plugins、当前 handoff、科学卡和功能契约；不能只靠单个经典 HTML 完成 |
-| 作者分享 | v1 纯数据包遵循工坊格式；v2 用 Studio/Viewer 导出；新版通用工具（粒子/数据动画/随机过程/翻译/多过程）见 tools.md |
+| `SKILL.md` | 入口：选路径、制作原则、交付检查 |
+| `references/` | 按任务分的参考 |
+| `assets/index.html`、`viewer.html` | 经典 Viewer，两份相同 |
+| `assets/dev.html` | 开发者工作台 |
 
-不要再把 SKILL.md 指示为覆盖其他系统规则的系统提示。需要哪些参考文件由实际任务决定；经典指南的历史实现细节不能覆盖平台说明及当前 handoff。
+ZIP 只带经典 Viewer。用 Studio 做作品或开发插件，需要完整仓库。
 
-维护：修改 skill 指南后执行 Skill 校验和包验证；经典源码变更运行 node tools/sync-copies.mjs，生成 assets/index.html、viewer.html、dev.html。node tools/package-skill.mjs 生成带版本/源码/文件哈希的 ZIP。运行资产均来自现有构建，不复制另一套科学引擎。
+## 维护
+
+- `assets/*.html` 是生成的，改 `src/` 后运行 `node tools/sync-copies.mjs`。
+- `references/scene_packs.md` 与 `workshop/SCHEMA.md` 内容相同，要一起改。
+- 参考文件里的链接只能指向 Skill 文件夹内部，否则打包失败。
+- 打包：`node tools/package-skill.mjs`，要求没有未提交的改动。

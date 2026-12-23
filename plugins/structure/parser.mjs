@@ -1,3 +1,5 @@
+import { depositedFromCif, depositedFromPdb, DEPOSITED_CATEGORIES } from './deposited.mjs';
+
 const MISSING = new Set(['.', '?']);
 
 export class CoordinateParseError extends Error {
@@ -131,6 +133,7 @@ export function parsePdb(text) {
       ],
       name: atomName,
       bFactor: bFactor(line.slice(60, 66)),
+      occupancy: bFactor(line.slice(54, 60)),
       authAtomId: atomName,
       labelAtomId: atomName,
       residueName,
@@ -145,6 +148,7 @@ export function parsePdb(text) {
   }
   const model = emptyResult('pdb', atoms, parsePdbSecondaryStructure(lines));
   parsePdbAssemblies(lines, model);
+  model.deposited = depositedFromPdb(lines);
   return model;
 }
 
@@ -196,6 +200,9 @@ function isControl(token) {
   return value === 'loop_' || value === 'stop_' || value === 'global_' || value.startsWith('data_') || value.startsWith('save_') || value.startsWith('_');
 }
 
+/** Categories read even when they hold one row and are therefore written as plain items instead of a loop. */
+const SINGLE_ROW_CATEGORIES = new Set(['_pdbx_struct_assembly_gen', '_pdbx_struct_oper_list', ...DEPOSITED_CATEGORIES]);
+
 function parseCifLoops(tokens) {
   const loops = [];
   const assemblyScalars = new Map();
@@ -210,7 +217,7 @@ function parseCifLoops(tokens) {
     if (key !== 'loop_') {
       const category = key.split('.')[0];
       const next = tokens[i + 1];
-      if (['_pdbx_struct_assembly_gen', '_pdbx_struct_oper_list'].includes(category) && next && !isControl(next)) {
+      if (SINGLE_ROW_CATEGORIES.has(category) && next && !isControl(next)) {
         if (!assemblyScalars.has(category)) assemblyScalars.set(category, new Map());
         assemblyScalars.get(category).set(key, next.value);
         i++;
@@ -254,7 +261,7 @@ function atomSiteRows(loops) {
     const ix = Object.fromEntries([
       'group_PDB', 'id', 'type_symbol', 'label_atom_id', 'auth_atom_id', 'label_alt_id',
       'label_comp_id', 'auth_comp_id', 'label_asym_id', 'auth_asym_id', 'label_seq_id',
-      'auth_seq_id', 'pdbx_PDB_ins_code', 'Cartn_x', 'Cartn_y', 'Cartn_z', 'pdbx_PDB_model_num', 'B_iso_or_equiv',
+      'auth_seq_id', 'pdbx_PDB_ins_code', 'Cartn_x', 'Cartn_y', 'Cartn_z', 'pdbx_PDB_model_num', 'B_iso_or_equiv', 'occupancy',
     ].map((name) => [name, colIndex(headers, `_atom_site.${name}`)]));
     for (let i = 0; i < loop.rows.length; i += 1) {
       const row = loop.rows[i];
@@ -275,6 +282,7 @@ function atomSiteRows(loops) {
         position: [coordinate(x, 'x', context), coordinate(y, 'y', context), coordinate(z, 'z', context)],
         name,
         bFactor: bFactor(cell(row, ix.B_iso_or_equiv)),
+        occupancy: bFactor(cell(row, ix.occupancy)),
         authAtomId,
         labelAtomId,
         residueName,
@@ -358,6 +366,7 @@ export function parseMmcif(text) {
   const loops = parseCifLoops(cifTokens(text));
   const model = emptyResult('mmcif', atomSiteRows(loops), parseCifSecondaryStructure(loops));
   parseCifAssemblies(loops, model);
+  model.deposited = depositedFromCif(loops);
   const entities = new Map(), asymmetries = new Map();
   for (const { headers, rows } of loops) {
     const entityId = colIndex(headers, '_entity.id');

@@ -21,7 +21,7 @@ export const VIEWER_PANEL_LAYOUT = Object.freeze([
   ] },
   { id: 'structure', label: '结构', groups: [
     { title: '打开结构', nodes: ['#structure-offer', 'label:has(#structure-enabled)', 'label:has(#atp-enabled)', '#rcsb-form', 'label:has(#structure-assembly)', '#template-note'] },
-    { title: '表示', nodes: ['#representation-controls', '#functional-evidence', '#structure-summary'] },
+    { title: '表示', nodes: ['#representation-controls', '#functional-evidence', '#structure-summary', '#original-note'] },
     { title: '条目简介', nodes: ['#entry-intro-controls', '#entry-intro'] },
     { nodes: ['#legacy-components'] },
     { nodes: ['#structure-parts'] },

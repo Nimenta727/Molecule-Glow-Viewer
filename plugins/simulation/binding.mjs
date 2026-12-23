@@ -1,7 +1,7 @@
 import { mulberry32 } from '../motion/particles.mjs';
 
 /**
- * Binding in space (docs/PLUGIN_ROADMAP.md, D2): free particles diffuse (Brownian dynamics) in a periodic cubic box and bind a receptor site when they touch it; a bound particle is released again after an
+ * Binding in space (docs/PLUGINS.md, D2): free particles diffuse (Brownian dynamics) in a periodic cubic box and bind a receptor site when they touch it; a bound particle is released again after an
  * exponential waiting time (rate koff). Lengths in nm, times in µs, D in nm^2/µs (1 µm^2/s = 1 nm^2/µs). Seeded and deterministic: the same inputs give the same history.
  *
  * The physics it can be checked against: for a perfectly absorbing sphere of reaction radius R in a bath of concentration c the steady association rate is the Smoluchowski rate 4 pi D R c (per site).

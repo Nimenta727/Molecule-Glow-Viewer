@@ -1,4 +1,4 @@
-//! Scene lifecycle (WP2, docs/PLATFORM_ENGINEERING_SPEC.md section 4): ResourceRegistry, SceneSession, LoadCoordinator.
+//! Scene lifecycle (WP2, skill/references/architecture.md section 1): ResourceRegistry, SceneSession, LoadCoordinator.
 //! Every loadScene() is one SceneSession. The session that is on screen is `loads.active`; a load in progress is
 //! `loads.latest` (= active when nothing is loading). The old scene is disposed only when the new one has all its data
 //! (LoadCoordinator.commit): a failed download leaves the old scene on screen.
