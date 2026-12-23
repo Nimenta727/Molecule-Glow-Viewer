@@ -1116,3 +1116,17 @@ onClick('studio-play', () => {
 window.addEventListener('pagehide', (event) => { if (!event.persisted) { stopPlayback(); viewport.dispose(); } });
 newProject();
 offerRecovery();
+// only in a page served by tools/dev-server.mjs: keep the project while the page reloads with changed code
+window.__glowDev?.studio({
+  async save() {
+    navigationEditor.assertSaved();
+    const resources = new Map([...sessions.entries()].map(([id, entry]) => [id, entry.getResources()]));
+    return { bytes: await encodeProject(snapshotProject(), resources), dirty: draftDirty, camera: viewport.getCamera(), style: viewStyle.value };
+  },
+  async open({ bytes, dirty, camera, style }) {
+    await openProjectBytes(bytes, ++loading);
+    if (viewStyle.value !== style) { ui['representation-style'].value = style; ui['representation-style'].dispatchEvent(new Event('change')); }
+    viewport.setCamera(camera);
+    if (dirty) { markDirty(); ui['recovery-banner'].hidden = true; }
+  },
+});
