@@ -4,6 +4,7 @@ import { bondsByDistance } from './chemical-component.mjs';
 
 import { ribbonLayers } from './cartoon-mesh.mjs';
 import { atomPart, isNucleotideResidue } from './atom-parts.mjs';
+import { originalLayers, waterChains } from './original.mjs';
 
 export const PRESENTATION_METERS_PER_ANGSTROM = 0.05;
 const WATER_NAMES = new Set(['HOH', 'WAT', 'DOD', 'H2O']);
@@ -116,6 +117,9 @@ function chainFor(atom, key) {
     atoms: [],
   };
 }
+
+/** The key original.mjs files a chain under. */
+const chainKeyOf = (group) => [group.authChainId, group.labelChainId, group.assemblyCopy ?? ''].join('\u0000');
 
 function mappedResidueId(atom, numbering) {
   return numbering === 'label' ? atom.labelSeqId : atom.authSeqId;
@@ -304,10 +308,10 @@ function stickLayers(ordered, model, centered, look, defaultStyle) {
  * Cartoon colors are only visual hints for deposited helix and sheet ranges (red and gold); they are not calculated predictions.
  */
 export function buildRepresentations(model, { style = 'backbone', functionalRules, look = {}, detail = 'full' } = {}) {
-  if (!['backbone', 'cartoon', 'blob', 'functional', 'surface', 'spacefill'].includes(style)) throw new TypeError(`Unsupported representation style: ${style}`);
+  if (!['backbone', 'cartoon', 'blob', 'functional', 'surface', 'spacefill', 'original'].includes(style)) throw new TypeError(`Unsupported representation style: ${style}`);
   const chosen = selectCoordinateAtoms(model);
   const centered = centerAndScale(chosen);
-  const residueLevel = style === 'cartoon' || style === 'backbone' || style === 'blob' || style === 'spacefill';   // surface and functional keep the look of the whole chain
+  const residueLevel = style === 'cartoon' || style === 'backbone' || style === 'blob' || style === 'spacefill' || style === 'original';   // surface and functional keep the look of the whole chain
   const appearance = residueLevel ? look : {};
   const coreLigands = Array.isArray(functionalRules?.coreLigands) ? new Set(functionalRules.coreLigands) : null;
   const nearLigand = style === 'functional' ? createLigandNeighborhood(chosen
@@ -326,7 +330,11 @@ export function buildRepresentations(model, { style = 'backbone', functionalRule
   }
 
   const ranges = Array.isArray(model?.secondaryStructure) ? model.secondaryStructure : [];
-  return [...groups.values()].map((group, groupIndex) => {
+  // the file as deposited (original.mjs): the default of this build, or the style the author gave some residues inside another one
+  const asDeposited = (atom) => (appearance.styleOf?.(atom) ?? style) === 'original';
+  const deposited = (key) => (style === 'original' || (residueLevel && style !== 'spacefill' && appearance.styleOf) ? originalLayers(model, key, { point: centered.point, scale: PRESENTATION_METERS_PER_ANGSTROM,
+    isPolymer: (atom) => isPolymer(atom, model.format), wants: asDeposited, colorOf: appearance.colorOf }).map(({ layer, targets }) => (targets ? { ...layer, atomTargets: targets } : layer)) : []);
+  const drawnGroups = [...groups.values()].map((group, groupIndex) => {
     const residues = new Map();
     for (let order = 0; order < group.atoms.length; order++) {
       const item = group.atoms[order];
@@ -357,6 +365,7 @@ export function buildRepresentations(model, { style = 'backbone', functionalRule
         else { const positions = linePositions(markers, centered); if (positions.length) layers.push({ mode: 'lines', positions, color: BACKBONE_COLORS.default }); }
       }
     } else if (drawn('cartoon') || drawn('backbone')) layers.push(...ribbonLayers(markers, ranges, centered, appearance, style === 'backbone' ? 'backbone' : style === 'cartoon' ? 'cartoon' : style, { rangeTypeFor, residueGap, colors: BACKBONE_COLORS, quality: chosen.length > 200000 ? 'minimal' : chosen.length > 60000 ? 'coarse' : 'fine' }));
+    layers.push(...deposited(chainKeyOf(group)));
     if (hasLook && look.styleOf && style !== 'spacefill') layers.push(...stickLayers(ordered, model, centered, appearance, style));
     if (style !== 'spacefill' && drawn('blob') && markers.length) {
       const base = BLOB_COLORS[groupIndex % BLOB_COLORS.length], radius = 2.1 * PRESENTATION_METERS_PER_ANGSTROM;
@@ -397,7 +406,7 @@ export function buildRepresentations(model, { style = 'backbone', functionalRule
       }
     }
     const shown = hasLook ? markers.filter(({ residue }) => (appearance.styleOf?.(residue.atom) ?? style) !== 'hidden') : markers;
-    if (shown.length) layers.push({ mode: 'points', positions: flat(shown.map(({ raw }) => centered.point(raw))), color: '#395968', pointSize: 0.05 });
+    if (shown.length) layers.push({ mode: 'points', positions: flat(shown.map(({ raw }) => centered.point(raw))), color: '#395968', pointSize: style === 'original' ? 0.004 : 0.05 });
     const pointTargets = layers.map((layer) =>
       layer.mode === 'points' ? shown.map(({ residue }) => ({ kind: 'residue', atom: residue.atom })) : null);
 
@@ -412,7 +421,7 @@ export function buildRepresentations(model, { style = 'backbone', functionalRule
     }
     const ligandCenters = [...ligands.values()].map(({ positions }) => positions[0].map((_, axis) => positions.reduce((sum, point) => sum + point[axis], 0) / positions.length));
     if (ligandCenters.length) {
-      layers.push({ mode: 'points', positions: flat(ligandCenters.map(centered.point)), color: '#e58a3a', pointSize: 0.14 });
+      layers.push({ mode: 'points', positions: flat(ligandCenters.map(centered.point)), color: '#e58a3a', pointSize: style === 'original' ? 0.004 : 0.14 });
       pointTargets.push([...ligands.values()].map(({ atom }) => ({ kind: 'ligand', atom })));
     }
 
@@ -426,6 +435,14 @@ export function buildRepresentations(model, { style = 'backbone', functionalRule
       pointTargets,
     };
   }).filter(({ layers }) => layers.length);
+  if (style !== 'original') return drawnGroups;
+  // water has chains of its own in mmCIF files and no part in the scene: it goes with the chain it is numbered with, and disappears when nothing of that chain is shown as deposited
+  const chains = new Map([...groups.values()].map((group) => [chainKeyOf(group), group]));
+  const waters = waterChains(model).filter(({ hostKey }) => { const host = chains.get(hostKey); return !host || host.atoms.some(({ atom }) => asDeposited(atom)); }).map(({ key, atom, hostKey }) => {
+    const layers = deposited(key), group = chainFor(atom, key), host = chains.get(hostKey);
+    return { key: group.key, label: '水', chainId: group.chainId, labelChainId: group.labelChainId, layers, pointTargets: layers.map(() => null), hostKey: host?.key };
+  });
+  return [...drawnGroups, ...waters.filter(({ layers }) => layers.length)];
 }
 
 export function findLigandContacts(model, ligand) {

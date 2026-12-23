@@ -8,7 +8,7 @@ import { contactsBetween } from '../../plugins/structure/contacts.mjs';
 import { validateLabels, computeAnnotations } from '../../plugins/structure/annotations.mjs';
 import { applyCameraSpec } from './camera-spec.mjs';
 
-const STYLES = new Set(['cartoon', 'backbone', 'blob', 'functional', 'surface', 'spacefill']);
+const STYLES = new Set(['cartoon', 'backbone', 'blob', 'functional', 'surface', 'spacefill', 'original']);
 const object = (value) => value && typeof value === 'object' && !Array.isArray(value);
 const finite = (value, min, max, label) => {
   if (typeof value !== 'number' || !Number.isFinite(value) || value < min || value > max) throw new Error(`${label} 超出范围。`);
@@ -129,7 +129,7 @@ export function createViewerCommands(host) {
       needScene();
       if (object(value) && Object.keys(value).some((key) => key !== 'mode')) throw new Error('当前表示命令只接受 mode；按选择换表示尚待迁移。');
       const style = object(value) ? value.mode : value;
-      if (!STYLES.has(style)) throw new Error('表示应为 cartoon、backbone、blob、functional、surface 或 spacefill（原子填充）。');
+      if (!STYLES.has(style)) throw new Error('表示应为 cartoon、backbone、blob、functional、surface、spacefill（原子填充）或 original（原始结构）。');
       if (!host.current().model) throw new Error('结构插件或坐标不可用。');
       host.represent(style); return { representation: style };
     },

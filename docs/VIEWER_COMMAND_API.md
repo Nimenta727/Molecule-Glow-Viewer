@@ -29,8 +29,8 @@ const pack = await glow.exportPack();
 | 命令 | 用法 |
 |---|---|
 | `select` | 选择语言字符串，或 `{chainId, residueId}`；`"none"` 取消 |
-| `represent` | `cartoon`、`backbone`、`blob`、`functional`、`surface`、`spacefill` |
-| `show` | `show("chain B", "backbone")`；还可用 `blob`、`ballstick`、`sticks`、`hidden`；`"reset"` 清除 |
+| `represent` | `original`（按文件显示每个原子，单个结构的默认）、`cartoon`、`backbone`、`blob`、`functional`、`surface`、`spacefill` |
+| `show` | `show("chain B", "backbone")`；还可用 `original`、`blob`、`ballstick`、`sticks`、`hidden`；`"reset"` 清除 |
 | `color` | `color("chain")`、`color("chain A", "#e05a4a")`、`color("chain A", "hydrophobicity")` |
 | `surface` | `surface("chain A", "electrostatic")`；还可用 `plain`、`hydrophobicity` |
 | `lookPack` | `lookPack("paper.clean-white")`；`"none"` 恢复默认 |
