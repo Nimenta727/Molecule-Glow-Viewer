@@ -1,6 +1,6 @@
 // Checks the complex records made from real structures against what the entries themselves say (their chain names), for the complexes the project already works with:
 // the stoichiometry of bovine ATP synthase 6ZPO (alpha3 beta3 gamma delta epsilon, c8) and of Bacillus PS3 6N2Y (alpha3 beta3 gamma delta epsilon, b2, a, c10), and that a ribosome entry
-// (4V6F) yields members that all resolve. Usage: node tools/complex-check.mjs <structures-dir>   (node tools/fetch-smoke-structures.mjs --dir desktop/dist/smoke-structures; 4V6F from tools/fixtures is not pinned: it is skipped when absent)
+// (4V6F) yields members that all resolve. Usage: node tools/complex-check.mjs <structures-dir>   (node tools/fetch-smoke-structures.mjs --dir fixtures/structures; 4V6F from tools/fixtures is not pinned: it is skipped when absent)
 import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';

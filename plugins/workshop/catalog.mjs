@@ -93,7 +93,7 @@ function resourceEntry(raw, source) {
 /** Loads both catalogues of every requested source. A missing or invalid catalogue becomes an entry of `errors`, never an exception. */
 /**
  * The sources that ship inside the application: in the packaged app (the page is served from app://) the official catalogue — the basic protein works, the plugin list, the resources — is a folder of the
- * application itself (`app/workshop/official/`, copied by desktop/scripts/package-platform.cjs), so it always matches the plugin code that ships with it and works offline. The community source is still read
+ * application itself (`app/workshop/official/`, as the Windows releases up to 0.13.0 did), so it always matches the plugin code that ships with it and works offline. The community source is still read
  * from `workshopBase`. Anywhere else (a browser, a local checkout) nothing is bundled and everything comes from `workshopBase`.
  */
 export function bundledSources({ href = 'http://localhost/apps/viewer-web/index.html' } = {}) {

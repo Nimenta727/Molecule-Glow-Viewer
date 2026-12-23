@@ -20,14 +20,15 @@
 
 ## 开始使用
 
-**Windows**：从[发行页](https://github.com/Nimenta727/molecule-glow-viewer/releases/latest)下载 EXE，双击运行，无需安装。程序没有签名，系统可能提示风险。
-默认打开经典版；从「工作区」菜单切换到新版 Viewer 或 Studio。
+在浏览器里使用（Chrome 或 Edge），不需要安装程序。
 
-**浏览器**：下载源码后，在仓库根目录运行
+**直接看**：经典版有[在线版](https://nimenta727.github.io/molecule-glow-viewer/)，打开就能用。
+
+**新 Viewer 和 Studio**：需要 Node.js 20 或更高版本。下载源码后，在仓库根目录运行
 
 ```bash
 npm ci
-python -m http.server --bind 127.0.0.1 8000
+npm run dev
 ```
 
 | 入口 | 地址 |
@@ -36,13 +37,13 @@ python -m http.server --bind 127.0.0.1 8000
 | Studio | http://localhost:8000/apps/studio-web/ |
 | 经典版 | http://localhost:8000/web/ |
 
-改代码时用 `npm run dev` 代替上面第二条命令：保存文件后网页自动刷新，并恢复打开的内容和视角，见[新 Viewer 说明](apps/viewer-web/README.md#边改边看)。
+改代码时不用重新运行：保存文件后网页自动刷新，并恢复打开的内容和视角，见[新 Viewer 说明](apps/viewer-web/README.md#边改边看)。
 
 第一次打开结构需要联网。在新 Viewer 里看分子，要先在“结构”页启用“官方结构插件”。
 
 ## 项目现状
 
-最新发行是 0.13.0。新 Viewer 和 Studio 仍是迁移预览，经典版的部分功能还没有搬过来；所有画面只在软件渲染下检查过。详见[现状](docs/STATUS.md)和[路线图](docs/ROADMAP.md)。
+Windows EXE 停在 0.13.0，不再更新；旧版仍可从[发行页](https://github.com/Nimenta727/molecule-glow-viewer/releases)下载。新 Viewer 和 Studio 仍是迁移预览，经典版的部分功能还没有搬过来；所有画面只在软件渲染下检查过。详见[现状](docs/STATUS.md)和[路线图](docs/ROADMAP.md)。
 
 ## 目录
 
@@ -52,7 +53,6 @@ python -m http.server --bind 127.0.0.1 8000
 | [`packages/`](packages/core/README.md) | 文档、格式、插件宿主、渲染等基础模块 |
 | [`plugins/`](docs/PLUGINS.md) | 官方插件与工具 |
 | [`src/`](src/README.md)、[`web/`](web/README.md) | 经典版的源码与构建结果 |
-| [`desktop/`](desktop/README.md) | Windows 桌面版 |
 | [`workshop/`](workshop/README.md) | 创意工坊 |
 | [`skill/`](skill/README.md) | 给人和 AI 的制作指南 |
 | [`docs/`](docs/README.md) | 全部文档 |

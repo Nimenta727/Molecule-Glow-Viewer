@@ -7,7 +7,7 @@ const TYPES = { '.html': 'text/html', '.mjs': 'text/javascript', '.js': 'text/ja
   const browser = await chromium.launch({ channel: process.env.CHANNEL || undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   await context.route('**/*', (route) => {
     const url = new URL(route.request().url()), cdn = /^https:\/\/cdn\.jsdelivr\.net\/npm\/three@0\.160\.0\/(.+)$/.exec(url.href), rcsb = /^https:\/\/files\.rcsb\.org\/download\/([0-9A-Za-z]{4})\.cif$/.exec(url.href);
-    const file = cdn ? path.join(ROOT, 'desktop/node_modules/three', cdn[1]) : rcsb ? path.join(FIXTURES, `${rcsb[1].toUpperCase()}.cif`) : url.origin === ORIGIN ? path.join(ROOT, decodeURIComponent(url.pathname)) : '';
+    const file = cdn ? path.join(ROOT, 'node_modules/three', cdn[1]) : rcsb ? path.join(FIXTURES, `${rcsb[1].toUpperCase()}.cif`) : url.origin === ORIGIN ? path.join(ROOT, decodeURIComponent(url.pathname)) : '';
     if (!file || !fs.existsSync(file) || fs.statSync(file).isDirectory()) return route.fulfill({ status: 404, body: 'nf' });
     return route.fulfill({ status: 200, contentType: cdn ? 'text/javascript' : TYPES[path.extname(file)] ?? 'application/octet-stream', headers: { 'access-control-allow-origin': '*' }, body: fs.readFileSync(file) });
   });

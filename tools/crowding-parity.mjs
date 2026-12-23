@@ -14,7 +14,7 @@ import { placeCrowd, coarseShape, bodyBlobs } from '../plugins/simulation/crowdi
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const dir = process.argv[2], out = process.argv.includes('--output') ? process.argv[process.argv.indexOf('--output') + 1] : null;
 if (!dir) { console.error('usage: node tools/crowding-parity.mjs <structures-dir> [--output file]'); process.exit(2); }
-const THREE = await import(pathToFileURL(path.join(ROOT, 'desktop/node_modules/three/build/three.module.js')));
+const THREE = await import(pathToFileURL(path.join(ROOT, 'node_modules/three/build/three.module.js')));
 const V = (p) => new THREE.Vector3(...p);
 const lines = []; let bad = 0, total = 0;
 const check = (what, same, detail) => { total++; if (!same) bad++; lines.push(`${same ? 'ok  ' : 'DIFF'} ${what}${same ? '' : ' — ' + detail}`); };

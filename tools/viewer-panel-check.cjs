@@ -1,15 +1,15 @@
 // Real-browser check of the Viewer's left panel as pages (apps/viewer-web/panel-tabs.mjs): no control lost (every id in the HTML is still in the document), the pages appear and disappear with what is open,
 // a mechanism work brings the 动画 page to the front, a page is short (the old single column was 3400 px), and the keyboard moves between pages. Screenshots of each page go to the output folder.
-// Usage: node tools/viewer-panel-check.cjs [output-dir] [structures-dir]   (node tools/fetch-smoke-structures.mjs --dir desktop/dist/smoke-structures; Playwright with Chromium)
+// Usage: node tools/viewer-panel-check.cjs [output-dir] [structures-dir]   (node tools/fetch-smoke-structures.mjs --dir fixtures/structures; Playwright with Chromium)
 const { chromium } = require('playwright'); const fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
-const ROOT = path.resolve(__dirname, '..'), ORIGIN = 'http://localhost:8765', OUT = process.argv[2] || 'docs/images', FIX = path.resolve(process.argv[3] || path.join(ROOT, 'desktop/dist/smoke-structures'));
+const ROOT = path.resolve(__dirname, '..'), ORIGIN = 'http://localhost:8765', OUT = process.argv[2] || 'docs/images', FIX = path.resolve(process.argv[3] || path.join(ROOT, 'fixtures/structures'));
 const TYPES = { '.html': 'text/html', '.mjs': 'text/javascript', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.glow': 'application/json', '.png': 'image/png' };
 const htmlIds = [...fs.readFileSync(path.join(ROOT, 'apps/viewer-web/index.html'), 'utf8').matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
 setTimeout(() => { console.error('the check hung (a frozen page does not answer Playwright\'s own timeouts)'); process.exit(1); }, 420000).unref?.();
 (async () => {
   const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   await context.route('**/*', (route) => { const url = new URL(route.request().url()), cdn = /^https:\/\/cdn\.jsdelivr\.net\/npm\/three@0\.160\.0\/(.+)$/.exec(url.href), rcsb = /^https:\/\/files\.rcsb\.org\/download\/([0-9A-Za-z]{4})\.cif$/.exec(url.href);
-    if (cdn) { const f = [path.join(ROOT, 'desktop/vendor/three', cdn[1]), path.join(ROOT, 'desktop/node_modules/three', cdn[1])].find((x) => fs.existsSync(x)) ?? ''; return fs.existsSync(f) ? route.fulfill({ status: 200, contentType: 'text/javascript', body: fs.readFileSync(f) }) : route.abort(); }
+    if (cdn) { const f = [path.join(ROOT, 'node_modules/three', cdn[1])].find((x) => fs.existsSync(x)) ?? ''; return fs.existsSync(f) ? route.fulfill({ status: 200, contentType: 'text/javascript', body: fs.readFileSync(f) }) : route.abort(); }
     if (rcsb) { const f = path.join(FIX, rcsb[1].toUpperCase() + '.cif'); return fs.existsSync(f) ? route.fulfill({ status: 200, contentType: 'text/plain', body: fs.readFileSync(f) }) : route.fulfill({ status: 404, body: 'x' }); }
     if (url.origin !== ORIGIN) return route.abort(); const file = path.join(ROOT, decodeURIComponent(url.pathname));
     if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) return route.fulfill({ status: 404, body: 'nf' }); route.fulfill({ status: 200, contentType: TYPES[path.extname(file)] ?? 'application/octet-stream', body: fs.readFileSync(file) }); });

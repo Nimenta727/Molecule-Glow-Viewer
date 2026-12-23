@@ -19,7 +19,7 @@
     {
       "id": "local-pdb-generator",
       "kind": "generator",
-      "path": "tools/platform-release-smoke.cjs"
+      "path": "tools/security-check.cjs"
     },
     {
       "id": "studio-m3-generator",
@@ -28,25 +28,6 @@
     }
   ],
   "cases": [
-    {
-      "id": "classic.release.packaging",
-      "kind": "manual-contract",
-      "source": "desktop/scripts/regress.mjs",
-      "steps": [
-        "Build candidate; open three workspaces; play all installed mechanisms; save and reopen."
-      ],
-      "expected": "Stage and actual EXE cases all pass with matching ASAR hash and no repo module fallback."
-    },
-    {
-      "id": "new.release.packaging",
-      "kind": "partial-automation",
-      "runner": "tools/test/packaging.test.cjs",
-      "steps": [
-        "Build candidate; open three workspaces; play all installed mechanisms; save and reopen."
-      ],
-      "expected": "Stage and actual EXE cases all pass with matching ASAR hash and no repo module fallback.",
-      "scope": "Existing runner covers only part of this full acceptance contract; full parity remains pending."
-    },
     {
       "id": "classic.security.classic-dom",
       "kind": "manual-contract",
@@ -59,30 +40,11 @@
     {
       "id": "new.security.classic-dom",
       "kind": "partial-automation",
-      "runner": "tools/security-smoke.cjs",
+      "runner": "tools/security-check.cjs",
       "steps": [
         "Import malicious coordinates; inspect legend, binding site and subunit cards."
       ],
       "expected": "Zero injected img/svg nodes and zero executed handlers; focus controls remain usable.",
-      "scope": "Existing runner covers only part of this full acceptance contract; full parity remains pending."
-    },
-    {
-      "id": "classic.security.desktop-network-protocol",
-      "kind": "manual-contract",
-      "source": "desktop/main.js",
-      "steps": [
-        "Download chunked, oversized, aborted and concurrent responses; navigate external URLs."
-      ],
-      "expected": "64 MiB resource bound (raised from 30 MiB in 4.4.8 for the 36 MiB official entries) and 2 GiB committed body budget; no partial successful cache; only http/https reach OS."
-    },
-    {
-      "id": "new.security.desktop-network-protocol",
-      "kind": "partial-automation",
-      "runner": "tools/test/desktop-security.test.cjs",
-      "steps": [
-        "Download chunked, oversized, aborted and concurrent responses; navigate external URLs."
-      ],
-      "expected": "64 MiB resource bound (raised from 30 MiB in 4.4.8 for the 36 MiB official entries) and 2 GiB committed body budget; no partial successful cache; only http/https reach OS.",
       "scope": "Existing runner covers only part of this full acceptance contract; full parity remains pending."
     },
     {
@@ -383,7 +345,9 @@
       "id": "new.animation.data-v1-adk-kcsa",
       "kind": "partial-automation",
       "runner": "tools/data-anim-parity.mjs",
-      "also_runs": ["tools/kinetics-parity.mjs"],
+      "also_runs": [
+        "tools/kinetics-parity.mjs"
+      ],
       "steps": [
         "Open AdK and KcsA pure-data official packs; play, intervene, rewind and export."
       ],
@@ -460,7 +424,9 @@
       "id": "new.mechanism.translation",
       "kind": "partial-automation",
       "runner": "tools/translation-parity.mjs",
-      "also_runs": ["plugins/simulation/test/translation.test.mjs"],
+      "also_runs": [
+        "plugins/simulation/test/translation.test.mjs"
+      ],
       "steps": [
         "Run 4V6F with seed 7, fixed dt and matched drug/concentration parameters twice."
       ],
@@ -623,8 +589,8 @@
   "classic_regressions": [
     {
       "id": "scene.4HHB-hemoglobin",
-      "classic_runner": "desktop/scripts/regress.mjs",
-      "source_config": "desktop/scripts/regress-scenes.json",
+      "classic_runner": "tools/classic-regress.mjs",
+      "source_config": "tools/fixtures/classic-regress-scenes.json",
       "key": "4HHB-hemoglobin",
       "features": [
         "structure.io-assembly-cache",
@@ -642,8 +608,8 @@
     },
     {
       "id": "scene.6ZPO-atp-synthase",
-      "classic_runner": "desktop/scripts/regress.mjs",
-      "source_config": "desktop/scripts/regress-scenes.json",
+      "classic_runner": "tools/classic-regress.mjs",
+      "source_config": "tools/fixtures/classic-regress-scenes.json",
       "key": "6ZPO-atp-synthase",
       "features": [
         "mechanism.atp-synthase"
@@ -655,8 +621,8 @@
     },
     {
       "id": "scene.1K4C-kcsa",
-      "classic_runner": "desktop/scripts/regress.mjs",
-      "source_config": "desktop/scripts/regress-scenes.json",
+      "classic_runner": "tools/classic-regress.mjs",
+      "source_config": "tools/fixtures/classic-regress-scenes.json",
       "key": "1K4C-kcsa",
       "features": [
         "mechanism.kcsa"
@@ -668,8 +634,8 @@
     },
     {
       "id": "scene.4V6F-translation",
-      "classic_runner": "desktop/scripts/regress.mjs",
-      "source_config": "desktop/scripts/regress-scenes.json",
+      "classic_runner": "tools/classic-regress.mjs",
+      "source_config": "tools/fixtures/classic-regress-scenes.json",
       "key": "4V6F-translation",
       "features": [
         "mechanism.translation"
@@ -681,8 +647,8 @@
     },
     {
       "id": "scene.7CGO-flagellar-motor",
-      "classic_runner": "desktop/scripts/regress.mjs",
-      "source_config": "desktop/scripts/regress-scenes.json",
+      "classic_runner": "tools/classic-regress.mjs",
+      "source_config": "tools/fixtures/classic-regress-scenes.json",
       "key": "7CGO-flagellar-motor",
       "features": [
         "mechanism.flagellar-motor"
@@ -694,8 +660,8 @@
     },
     {
       "id": "scene.cell-corner",
-      "classic_runner": "desktop/scripts/regress.mjs",
-      "source_config": "desktop/scripts/regress-scenes.json",
+      "classic_runner": "tools/classic-regress.mjs",
+      "source_config": "tools/fixtures/classic-regress-scenes.json",
       "key": "cell-corner",
       "features": [
         "system.cell-corner"
@@ -707,8 +673,8 @@
     },
     {
       "id": "rapid-switch",
-      "classic_runner": "desktop/scripts/regress.mjs",
-      "source_config": "desktop/scripts/regress-scenes.json",
+      "classic_runner": "tools/classic-regress.mjs",
+      "source_config": "tools/fixtures/classic-regress-scenes.json",
       "features": [
         "performance.fallback-resources"
       ],
@@ -719,8 +685,8 @@
     },
     {
       "id": "seed-7-kcsa",
-      "classic_runner": "desktop/scripts/regress.mjs",
-      "source_config": "desktop/scripts/regress-scenes.json",
+      "classic_runner": "tools/classic-regress.mjs",
+      "source_config": "tools/fixtures/classic-regress-scenes.json",
       "features": [
         "mechanism.kcsa"
       ],
@@ -731,8 +697,8 @@
     },
     {
       "id": "seed-7-atp-synthase",
-      "classic_runner": "desktop/scripts/regress.mjs",
-      "source_config": "desktop/scripts/regress-scenes.json",
+      "classic_runner": "tools/classic-regress.mjs",
+      "source_config": "tools/fixtures/classic-regress-scenes.json",
       "features": [
         "mechanism.atp-synthase"
       ],
@@ -743,8 +709,8 @@
     },
     {
       "id": "seed-7-translation",
-      "classic_runner": "desktop/scripts/regress.mjs",
-      "source_config": "desktop/scripts/regress-scenes.json",
+      "classic_runner": "tools/classic-regress.mjs",
+      "source_config": "tools/fixtures/classic-regress-scenes.json",
       "features": [
         "mechanism.translation"
       ],
@@ -755,8 +721,8 @@
     },
     {
       "id": "whole-cell-twice",
-      "classic_runner": "desktop/scripts/regress.mjs",
-      "source_config": "desktop/scripts/regress-scenes.json",
+      "classic_runner": "tools/classic-regress.mjs",
+      "source_config": "tools/fixtures/classic-regress-scenes.json",
       "features": [
         "system.whole-cell",
         "performance.fallback-resources"
@@ -769,8 +735,8 @@
     },
     {
       "id": "return-navigation",
-      "classic_runner": "desktop/scripts/regress.mjs",
-      "source_config": "desktop/scripts/regress-scenes.json",
+      "classic_runner": "tools/classic-regress.mjs",
+      "source_config": "tools/fixtures/classic-regress-scenes.json",
       "features": [
         "presentation.navigation-evidence"
       ],
@@ -781,8 +747,8 @@
     },
     {
       "id": "pending-animation",
-      "classic_runner": "desktop/scripts/regress.mjs",
-      "source_config": "desktop/scripts/regress-scenes.json",
+      "classic_runner": "tools/classic-regress.mjs",
+      "source_config": "tools/fixtures/classic-regress-scenes.json",
       "features": [
         "performance.fallback-resources"
       ],
@@ -793,8 +759,8 @@
     },
     {
       "id": "failed-load-keeps-scene",
-      "classic_runner": "desktop/scripts/regress.mjs",
-      "source_config": "desktop/scripts/regress-scenes.json",
+      "classic_runner": "tools/classic-regress.mjs",
+      "source_config": "tools/fixtures/classic-regress-scenes.json",
       "features": [
         "structure.io-assembly-cache"
       ],
@@ -805,8 +771,8 @@
     },
     {
       "id": "bridge",
-      "classic_runner": "desktop/scripts/regress.mjs",
-      "source_config": "desktop/scripts/regress-scenes.json",
+      "classic_runner": "tools/classic-regress.mjs",
+      "source_config": "tools/fixtures/classic-regress-scenes.json",
       "features": [
         "security.embed-consent",
         "api.classic-workbench"
@@ -819,8 +785,8 @@
     },
     {
       "id": "rrna-length",
-      "classic_runner": "desktop/scripts/regress.mjs",
-      "source_config": "desktop/scripts/regress-scenes.json",
+      "classic_runner": "tools/classic-regress.mjs",
+      "source_config": "tools/fixtures/classic-regress-scenes.json",
       "features": [
         "mechanism.translation",
         "system.cell-corner"
@@ -833,8 +799,8 @@
     },
     {
       "id": "particle-names",
-      "classic_runner": "desktop/scripts/regress.mjs",
-      "source_config": "desktop/scripts/regress-scenes.json",
+      "classic_runner": "tools/classic-regress.mjs",
+      "source_config": "tools/fixtures/classic-regress-scenes.json",
       "features": [
         "presentation.navigation-evidence",
         "system.cell-corner"

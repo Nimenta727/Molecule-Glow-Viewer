@@ -11,7 +11,7 @@ description: Create and edit molecular teaching scenes and trusted plugins in Mo
 
 | | 经典 Viewer | 新平台（新 Viewer + Studio） |
 |---|---|---|
-| 在哪里 | 本 Skill 的 [assets/index.html](assets/index.html) | 仓库或桌面版 |
+| 在哪里 | 本 Skill 的 [assets/index.html](assets/index.html) | 仓库 |
 | 适合 | 单文件演示、手写 v1 场景包、已有的经典机制 | 制作新作品、结构分析、新功能 |
 | 命令 | `window.glow` | `window.glow`、`window.studio` |
 

@@ -31,8 +31,8 @@
     "plugins/structure/representation.mjs": "ae0c95c9806665852b48f320fc7a69be93b7d4a373de93da9ef53a844ab3b519",
     "plugins/structure/functional-preview.mjs": "a4e8485b74a06cd1168d3dafae8bb3a3b338e5885610873482fcae2e5bf5b534",
     "plugins/structure/density-surface.mjs": "667ab40d8af187d999a6b71a4d1a0ddabfdc2f5bd7c0189edf588cb27146c893",
-    "desktop/package-lock.json": "294d6da035ced023fe056838c944d8ce23992c84a66c3697885d97600daf614b",
-    "tools/parity-numerics.mjs": "783e7babcee275c62e15d035547768d7bf623f1d97ab61d00ddd558555b1eacf"
+    "package-lock.json": "48c69635b41b27cb95743c50c7a42dfc4637cc2fe6e98cdf53e99a454aba06ef",
+    "tools/parity-numerics.mjs": "b18ef8a9af08193b51c3f9142d3dfc1c790ea38beff53cd1b0067ea1efb6f338"
   },
   "rows": [
     {

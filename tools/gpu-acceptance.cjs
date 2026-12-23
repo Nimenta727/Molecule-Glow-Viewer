@@ -8,7 +8,7 @@
 //   --only      run only the named phases (gpu, hemoglobin, atp-synthase, respiratory-chain, translation, flagellar-motor, whole-cell, chloroplast-light, instancing, embed, commands)
 //   --fixtures  folder with pinned PDB files (node tools/fetch-smoke-structures.mjs --dir ...); without it the real RCSB is used (needs the network)
 //   --software  allow software rendering (for testing this script on a machine without a GPU); the verdict then says "NOT A GPU RUN"
-// Needs: Node 20+, `npm ci`, `npm ci --prefix desktop` (the vendored Three.js), and Playwright with Chromium (`npx playwright install chromium`).
+// Needs: Node 20+, `npm ci`, and Playwright with Chromium (`npx playwright install chromium`).
 const fs = require('node:fs'), path = require('node:path'), os = require('node:os');
 const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..'), ORIGIN = 'http://localhost:8765';
@@ -31,7 +31,7 @@ const phases = [], errors = [];
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   await context.route('**/*', (route) => {
     const url = new URL(route.request().url()), cdn = /^https:\/\/cdn\.jsdelivr\.net\/npm\/three@0\.160\.0\/(.+)$/.exec(url.href), rcsb = /^https:\/\/files\.rcsb\.org\/download\/([0-9A-Za-z]{4})\.cif$/.exec(url.href);
-    if (cdn) { const f = [path.join(ROOT, 'desktop/vendor/three', cdn[1]), path.join(ROOT, 'desktop/node_modules/three', cdn[1])].find((file) => fs.existsSync(file)); return f ? route.fulfill({ status: 200, contentType: 'text/javascript', body: fs.readFileSync(f) }) : route.abort(); }
+    if (cdn) { const f = [path.join(ROOT, 'node_modules/three', cdn[1])].find((file) => fs.existsSync(file)); return f ? route.fulfill({ status: 200, contentType: 'text/javascript', body: fs.readFileSync(f) }) : route.abort(); }
     if (rcsb) { const f = FIXTURES && path.join(FIXTURES, rcsb[1].toUpperCase() + '.cif'); return f && fs.existsSync(f) ? route.fulfill({ status: 200, contentType: 'text/plain', body: fs.readFileSync(f) }) : route.continue(); }   // the real RCSB
     if (/^https:\/\/(data\.rcsb\.org|rest\.uniprot\.org)\//.test(url.href)) return route.continue();
     if (url.origin !== ORIGIN) return route.abort();

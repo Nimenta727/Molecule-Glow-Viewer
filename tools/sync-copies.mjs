@@ -1,6 +1,5 @@
 #!/usr/bin/env node
 // Build web/ from src/ (tools/build.mjs), then copy it into skill/assets/viewer.html and skill/assets/dev.html.
-// (desktop/app is filled by desktop/scripts/sync.js, which also builds first.)
 //   node tools/sync-copies.mjs
 import fs from 'node:fs';
 import path from 'node:path';

@@ -14,7 +14,7 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const arg = (name) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : undefined);
 const dir = process.argv[2], out = arg('--output'), perStructure = +(arg('--pieces') ?? 4);
 if (!dir) { console.error('usage: node tools/full-interface-parity.mjs <structures-dir> [--output file] [--pieces N]'); process.exit(2); }
-const THREE = await import(pathToFileURL(path.join(ROOT, 'desktop/node_modules/three/build/three.module.js')));
+const THREE = await import(pathToFileURL(path.join(ROOT, 'node_modules/three/build/three.module.js')));
 
 const src = read('src/ui/take-apart.js');
 const between = (a, b) => { const i = src.indexOf(a), j = src.indexOf(b, i); if (i < 0 || j < 0) throw new Error('marker not found: ' + a); return src.slice(i, j); };

@@ -2,9 +2,9 @@
 // coordinates of E. coli adenylate kinase (4AKE chain A) written as an mmCIF that declares a pLDDT quality metric, with an invented confidence per residue (very low 1-20, confident 21-60, very high 61-150,
 // low 151-190, confident after). What is checked is the software: the file is recognised as predicted, "confidence" colours the four bands, a selection rule colours exactly its residues, an experimental
 // structure refuses "confidence", and nothing is left behind. It says nothing about any real prediction.
-// Usage: node tools/confidence-check.cjs [structures-dir]   (node tools/fetch-smoke-structures.mjs --dir desktop/dist/smoke-structures; Playwright with Chromium; no server process)
+// Usage: node tools/confidence-check.cjs [structures-dir]   (node tools/fetch-smoke-structures.mjs --dir fixtures/structures; Playwright with Chromium; no server process)
 const { chromium } = require('playwright'); const fs = require('node:fs'), path = require('node:path'), os = require('node:os'), assert = require('node:assert/strict');
-const ROOT = path.resolve(__dirname, '..'), ORIGIN = 'http://localhost:8765', FIXTURES = path.resolve(process.argv[2] || path.join(ROOT, 'desktop/dist/smoke-structures'));
+const ROOT = path.resolve(__dirname, '..'), ORIGIN = 'http://localhost:8765', FIXTURES = path.resolve(process.argv[2] || path.join(ROOT, 'fixtures/structures'));
 const TYPES = { '.html': 'text/html', '.mjs': 'text/javascript', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
 const plddt = (seq) => (seq <= 20 ? 40 : seq <= 60 ? 75 : seq <= 150 ? 95 : seq <= 190 ? 60 : 85);
 function syntheticPrediction() {
@@ -20,7 +20,7 @@ function syntheticPrediction() {
   const context = await browser.newContext({ viewport: { width: 1100, height: 760 } });
   await context.route('**/*', (route) => {
     const url = new URL(route.request().url()), cdn = /^https:\/\/cdn\.jsdelivr\.net\/npm\/three@0\.160\.0\/(.+)$/.exec(url.href), rcsb = /^https:\/\/files\.rcsb\.org\/download\/([0-9A-Za-z]{4})\.cif$/.exec(url.href);
-    if (cdn) { const f = [path.join(ROOT, 'desktop/vendor/three', cdn[1]), path.join(ROOT, 'desktop/node_modules/three', cdn[1])].find((file) => fs.existsSync(file)) ?? ''; return fs.existsSync(f) ? route.fulfill({ status: 200, contentType: 'text/javascript', body: fs.readFileSync(f) }) : route.abort(); }
+    if (cdn) { const f = [path.join(ROOT, 'node_modules/three', cdn[1])].find((file) => fs.existsSync(file)) ?? ''; return fs.existsSync(f) ? route.fulfill({ status: 200, contentType: 'text/javascript', body: fs.readFileSync(f) }) : route.abort(); }
     if (rcsb) { const f = path.join(FIXTURES, rcsb[1].toUpperCase() + '.cif'); return fs.existsSync(f) ? route.fulfill({ status: 200, contentType: 'text/plain', body: fs.readFileSync(f) }) : route.fulfill({ status: 404, body: 'not pinned' }); }
     if (url.origin !== ORIGIN) return route.abort();
     const file = path.join(ROOT, decodeURIComponent(url.pathname));

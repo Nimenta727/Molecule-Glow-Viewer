@@ -7,7 +7,7 @@
 | 代码怎么组织、数据格式和接口约定 | [ARCHITECTURE](ARCHITECTURE.md) |
 | 有哪些插件和工具、怎么新增 | [PLUGINS](PLUGINS.md) |
 | `window.glow` 命令和网页嵌入 | [VIEWER_COMMAND_API](VIEWER_COMMAND_API.md) |
-| 怎么测试、打包、发布 | [RELEASE_VALIDATION](RELEASE_VALIDATION.md) |
+| 怎么测试和发布 | [RELEASE_VALIDATION](RELEASE_VALIDATION.md) |
 | 在有独立显卡的电脑上验收 | [ACCEPTANCE_GPU_PROMPT](ACCEPTANCE_GPU_PROMPT.md) |
 | 与经典版的数值对照 | [parity](parity/README.md) |
 | 机制的科学依据 | [science](science/README.md) |
@@ -23,4 +23,4 @@
 4. 没验证过的写“未验证”，算出来的不写成测出来的。
 5. 改完运行 `node tools/check-docs.mjs`，它检查全项目的文档链接。
 
-`feature-parity.json`、`parity/`、`science/`、`validation/` 里的 JSON 和报告是测试要读的数据，不要手改。`releases/` 只放当前版本的发行说明，发布流程会读它。
+`feature-parity.json`、`parity/`、`science/`、`validation/` 里的 JSON 和报告是测试要读的数据，不要手改。`releases/` 是最后一个桌面版的发行说明。

@@ -3,7 +3,7 @@
 // Usage: node tools/look-pack-shot.cjs <PDB id> <pack id> <output.png> [fixtures-dir]     e.g.  node tools/look-pack-shot.cjs 1KX5 glow.cinematic-plum docs/images/look-cinematic-plum.png
 // Structures come from the fixtures directory (<ID>.cif) if present, otherwise from RCSB. SHOT_W / SHOT_H set the page size; SHOT_ZOOM (default 1) moves the camera closer.
 const { chromium } = require('playwright'); const fs = require('node:fs'), path = require('node:path');
-const ROOT = path.resolve(__dirname, '..'), ORIGIN = 'http://localhost:8765', [ID, PACK, OUT] = process.argv.slice(2), FIXTURES = path.resolve(process.argv[5] || path.join(ROOT, 'desktop/dist/smoke-structures'));
+const ROOT = path.resolve(__dirname, '..'), ORIGIN = 'http://localhost:8765', [ID, PACK, OUT] = process.argv.slice(2), FIXTURES = path.resolve(process.argv[5] || path.join(ROOT, 'fixtures/structures'));
 if (!ID || !PACK || !OUT) { console.error('usage: node tools/look-pack-shot.cjs <PDB id> <pack id> <output.png> [fixtures-dir]'); process.exit(2); }
 const TYPES = { '.html': 'text/html', '.mjs': 'text/javascript', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.glow': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml' };
 (async () => {
@@ -11,7 +11,7 @@ const TYPES = { '.html': 'text/html', '.mjs': 'text/javascript', '.js': 'text/ja
   const context = await browser.newContext({ viewport: { width: Number(process.env.SHOT_W || 1360), height: Number(process.env.SHOT_H || 900) }, deviceScaleFactor: 1 });
   await context.route('**/*', (route) => {
     const url = new URL(route.request().url()), cdn = /^https:\/\/cdn\.jsdelivr\.net\/npm\/three@0\.160\.0\/(.+)$/.exec(url.href), rcsb = /^https:\/\/files\.rcsb\.org\/download\/([0-9A-Za-z]{4})\.cif$/.exec(url.href);
-    if (cdn) { const f = [path.join(ROOT, 'desktop/vendor/three', cdn[1]), path.join(ROOT, 'desktop/node_modules/three', cdn[1])].find((file) => fs.existsSync(file)); return f ? route.fulfill({ status: 200, contentType: 'text/javascript', body: fs.readFileSync(f) }) : route.continue(); }
+    if (cdn) { const f = [path.join(ROOT, 'node_modules/three', cdn[1])].find((file) => fs.existsSync(file)); return f ? route.fulfill({ status: 200, contentType: 'text/javascript', body: fs.readFileSync(f) }) : route.continue(); }
     if (rcsb) { const f = path.join(FIXTURES, rcsb[1].toUpperCase() + '.cif'); return fs.existsSync(f) ? route.fulfill({ status: 200, contentType: 'text/plain', body: fs.readFileSync(f) }) : route.continue(); }
     if (url.origin !== ORIGIN) return route.continue();
     const file = path.join(ROOT, decodeURIComponent(url.pathname));

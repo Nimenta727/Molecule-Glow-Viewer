@@ -4,7 +4,7 @@
 
 | 文件 | 内容 |
 |---|---|
-| [../feature-parity.json](../feature-parity.json) | 31 项功能的状态、证据和剩余工作 |
+| [../feature-parity.json](../feature-parity.json) | 29 项功能的状态、证据和剩余工作 |
 | [cases.json](cases.json) | 每项功能的测试案例、数据和预期 |
 | [numerical-baseline.json](numerical-baseline.json) | 三个机制的数值基线，记录了相关源码的哈希 |
 | `*-parity-report.txt` | 各模块的逐项对照结果，由 `tools/<名>-parity.mjs` 生成 |
@@ -27,9 +27,9 @@
 改了被记录哈希的源码（包括注释）就要重跑：
 
 ```bash
-npm ci --prefix desktop
-node tools/fetch-smoke-structures.mjs --dir desktop/dist/smoke-structures
-node tools/parity-numerics.mjs --fixtures desktop/dist/smoke-structures --output docs/parity/numerical-baseline.json
+npm ci
+node tools/fetch-smoke-structures.mjs --dir fixtures/structures
+node tools/parity-numerics.mjs --fixtures fixtures/structures --output docs/parity/numerical-baseline.json
 node tools/check-feature-parity.mjs
 ```
 

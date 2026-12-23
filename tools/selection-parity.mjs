@@ -13,7 +13,7 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const dir = process.argv[2], out = process.argv.includes('--output') ? process.argv[process.argv.indexOf('--output') + 1] : null;
 if (!dir) { console.error('usage: node tools/selection-parity.mjs <structures-dir> [--output file]'); process.exit(2); }
 
-const THREE = await import(pathToFileURL(path.join(ROOT, 'desktop/node_modules/three/build/three.module.js')));
+const THREE = await import(pathToFileURL(path.join(ROOT, 'node_modules/three/build/three.module.js')));
 class CmdError extends Error {}
 const ctx = vm.createContext({ THREE, CmdError, IGNORE_LIGANDS: new Set(['HOH', 'WAT']), glowSel: { r: [], l: [] }, groups: [], model: null });
 for (const f of ['src/data/parse.js', 'src/derived/selection-language.js']) vm.runInContext(read(f), ctx);

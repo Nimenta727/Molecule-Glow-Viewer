@@ -1,6 +1,6 @@
 # 新平台
 
-新平台由新 Viewer、Studio 和插件组成，在仓库的 `apps/`、`packages/`、`plugins/`。本 Skill 只带经典 Viewer，要用新平台请取得[仓库](https://github.com/Nimenta727/molecule-glow-viewer)或桌面版。
+新平台由新 Viewer、Studio 和插件组成，在仓库的 `apps/`、`packages/`、`plugins/`。本 Skill 只带经典 Viewer，要用新平台请取得[仓库](https://github.com/Nimenta727/molecule-glow-viewer)。
 
 仓库里的 `docs/STATUS.md` 写当前能力和限制，`docs/ARCHITECTURE.md` 写结构与规则，`docs/PLUGINS.md` 列出全部插件。与本文不一致时，以仓库为准。
 
@@ -72,4 +72,4 @@ node tools/check-copies.mjs
 node workshop/tools/validate.mjs
 ```
 
-界面改动另跑对应的 `tools/*-check.cjs`，并看截图。桌面版要用打包出来的 EXE 验证。测试用带来源的真实坐标，不用编造的数据代替。
+界面改动另跑对应的 `tools/*-check.cjs`，并看截图。测试用带来源的真实坐标，不用编造的数据代替。

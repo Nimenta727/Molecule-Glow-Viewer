@@ -2,7 +2,7 @@
 // structure pair with configuration only — maltose-binding protein, ligand-free "open" 1OMP and maltose-bound "closed" 1ANF (one chain A of 370 residues each) — and no plugin source
 // changes. The domain boundaries are the two domains of the protein (N: 1-109 and 264-309, C: 114-259 and 317-370; the rest is the hinge). The checks are about the geometry of the two
 // coordinate sets: a rigid core, a large rotation of the other domain, a motion that is the same seen from either domain, and an interpolation that grows with the fraction.
-// Usage: node tools/second-pair-check.mjs <structures-dir> [--output file]   (node tools/fetch-smoke-structures.mjs --dir desktop/dist/smoke-structures)
+// Usage: node tools/second-pair-check.mjs <structures-dir> [--output file]   (node tools/fetch-smoke-structures.mjs --dir fixtures/structures)
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseMmcif } from '../plugins/structure/parser.mjs';

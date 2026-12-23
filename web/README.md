@@ -14,4 +14,4 @@
 | `seed` | `&seed=7`，固定随机数 |
 | `q` | `&q=low`、`medium`、`high` |
 
-需要联网：RCSB（结构）、jsDelivr（Three.js）、UniProt（功能注释）。想缓存结构、断网使用，用[桌面版](../desktop/README.md)。
+需要联网：RCSB（结构）、jsDelivr（Three.js）、UniProt（功能注释）。断网使用的办法见 [setup](../skill/references/setup.md)。

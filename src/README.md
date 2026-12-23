@@ -1,13 +1,13 @@
 # 经典版源码
 
-`src/` 是经典 Viewer 唯一的源。`web/index.html` 和 `web/dev.html` 由它生成，`skill/assets/` 和 `desktop/app/` 是副本，都不要手改。
+`src/` 是经典 Viewer 唯一的源。`web/index.html` 和 `web/dev.html` 由它生成，`skill/assets/` 是副本，都不要手改。
 
 ```bash
 node tools/build.mjs            # 生成 web/
 node tools/build.mjs --check    # 检查 web/ 是否最新
 node tools/sync-copies.mjs      # 生成并复制到 skill/assets/
 node tools/check-copies.mjs     # 检查副本是否一致
-cd desktop && node scripts/regress.mjs   # 回归测试
+node tools/classic-regress.mjs  # 回归测试（要联网和 Playwright）
 ```
 
 内部原理见 [architecture](../skill/references/architecture.md)。

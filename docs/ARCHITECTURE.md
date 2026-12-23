@@ -5,7 +5,7 @@
 ## 1. 总览
 
 ```text
-经典版   src/ ──tools/build.mjs──▶ web/index.html ──▶ 桌面默认入口、Skill 资产
+经典版   src/ ──tools/build.mjs──▶ web/index.html ──▶ 在线版、Skill 资产
 新平台   apps/viewer-web  apps/studio-web
             │
             ▼
@@ -13,7 +13,6 @@
             │
             ▼
          plugins/（结构、运动、模拟、机制、工坊、数据源）
-桌面     desktop/  用 Electron 装下以上三个入口
 ```
 
 | 目录 | 职责 |
@@ -183,13 +182,12 @@
 
 - 场景包和工坊内容不执行代码。显示包里的文字一律转义。
 - 插件是随应用发布的受信代码，没有沙箱。
-- 桌面版开启上下文隔离和沙箱，关闭 Node 集成；导航只允许自己的页面，外链交给系统浏览器。
 - 网页嵌入要用户授权，见 [VIEWER_COMMAND_API](VIEWER_COMMAND_API.md)。
 - 尚缺内容安全策略和完整的网络白名单，见 [STATUS](STATUS.md)。
 
 ## 12. 改代码时
 
-1. `web/`、`skill/assets/`、`desktop/app/`、工坊各 `index.json` 是生成物，不要手改。
+1. `web/`、`skill/assets/`、工坊各 `index.json` 是生成物，不要手改。
 2. 迁移经典功能：先写纯逻辑，再写 `tools/<名>-parity.mjs` 让经典代码原样运行并逐项比较，最后接界面。
 3. 有意与经典不同的地方写进模块 README。
 4. 被 `docs/parity/numerical-baseline.json` 记录哈希的源码，改动后（包括注释）要用真实结构重跑基线。
