@@ -131,7 +131,7 @@
 | `__viewer.events()` | 事件日志 |
 | `__viewer.failKeepTest()` | 检查载入失败时旧场景不变 |
 
-回归测试见仓库 `desktop/README.md`。
+回归测试是仓库里的 `node tools/classic-regress.mjs`。
 
 ## 9. 修改时注意
 

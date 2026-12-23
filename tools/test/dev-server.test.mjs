@@ -11,7 +11,7 @@ const get = (port, target, headers = {}) => new Promise((resolve, reject) => htt
 test('only files a page depends on count as a change', () => {
   assert.equal(changeKind('apps/viewer-web/main.mjs'), 'app'); assert.equal(changeKind('apps/viewer-web/viewer.css'), 'style');
   assert.equal(changeKind('src/ui/controls.js'), 'classic-source'); assert.equal(changeKind('web/index.html'), 'classic');
-  for (const file of ['docs/STATUS.md', 'apps/viewer-web/README.md', 'plugins/structure/test/parser.test.mjs', 'desktop/main.js', 'apps/.main.mjs.swp', 'apps/viewer-web/main.mjs~']) assert.equal(changeKind(file), null, file);
+  for (const file of ['docs/STATUS.md', 'apps/viewer-web/README.md', 'plugins/structure/test/parser.test.mjs', 'tools/build.mjs', 'apps/.main.mjs.swp', 'apps/viewer-web/main.mjs~']) assert.equal(changeKind(file), null, file);
 });
 
 test('requests cannot leave the repository or read hidden files', () => {

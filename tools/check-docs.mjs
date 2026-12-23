@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 // Every local link in the project's own Markdown files must point at an existing file inside the project.
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const DIRS=['docs','skill','src','web','desktop','apps','packages','plugins','workshop','demos'];
+const DIRS=['docs','skill','src','web','apps','packages','plugins','workshop','demos'];
 const SKIP=new Set(['node_modules','dist','licenses']);   // installed packages, build output, third-party licence texts
 export function checkDocs() {
   const files=fs.readdirSync(ROOT).filter(name=>name.endsWith('.md'));

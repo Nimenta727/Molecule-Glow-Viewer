@@ -1,37 +1,53 @@
 #!/usr/bin/env node
-// Regression baseline for the viewer (desktop/README.md).
-//   node scripts/regress.mjs            run the fixed scenes, compare with regress/baseline.json
-//   node scripts/regress.mjs --accept   run them and make this run the new baseline
+// Regression baseline for the classic viewer, in a real browser (Playwright with Chromium; CHANNEL=chrome uses the installed Chrome). Structures come from RCSB, so it needs the network.
+//   node tools/classic-regress.mjs            run the fixed scenes (tools/fixtures/classic-regress-scenes.json), compare with tools/fixtures/classic-regress-baseline.json
+//   node tools/classic-regress.mjs --accept   run them and make this run the new baseline
 // Each scene: did it load, how long, what it built (entities / chains / residues / ligands), what the GPU holds (geometries,
-// textures, draw calls), how fast it draws, the process counters after a few seconds, and a screenshot (regress/latest/*.jpg).
+// textures, draw calls), how fast it draws, the process counters after a few seconds, and a screenshot (dist/classic-regress/*.jpg).
 // Finally the first scene is loaded again: growing geometry / texture counts mean clearScene() missed something.
 // Hard failures (exit 1): a scene fails to load, its content counts change, a resource leak. FPS is machine dependent: warning only.
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import crypto from 'node:crypto';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const dir = path.join(root, 'regress'), latest = path.join(dir, 'latest'), basef = path.join(dir, 'baseline.json');
-const accept = process.argv.includes('--accept');
-fs.rmSync(latest, { recursive: true, force: true });
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), { chromium } = createRequire(import.meta.url)('playwright');
+const latest = path.join(root, 'dist/classic-regress'), basef = path.join(root, 'tools/fixtures/classic-regress-baseline.json');
+const accept = process.argv.includes('--accept'), scenes = JSON.parse(fs.readFileSync(path.join(root, 'tools/fixtures/classic-regress-scenes.json'), 'utf8'));
+fs.rmSync(latest, { recursive: true, force: true }); fs.mkdirSync(latest, { recursive: true });
 
-spawnSync(process.execPath, [path.join(root, 'scripts', 'sync.js')], { stdio: 'ignore' });
-const exe = path.join(root, 'node_modules', 'electron', 'dist', process.platform === 'win32' ? 'electron.exe' : 'electron');
-const r = spawnSync(exe, ['.'], { cwd: root, env: { ...process.env, GLOW_REGRESS: latest }, encoding: 'utf8', timeout: 15 * 60e3 });
-const pageErrors = (r.stdout || '').split('\n').filter(l => l.startsWith('[page error]'));
-const repf = path.join(latest, 'report.json');
-if (!fs.existsSync(repf)) { console.error('没有生成 report.json\n' + r.stdout + r.stderr); process.exit(1); }
-const rep = JSON.parse(fs.readFileSync(repf, 'utf8')); rep.pageErrors = pageErrors;
-const base = fs.existsSync(basef) ? JSON.parse(fs.readFileSync(basef, 'utf8')) : null;
+async function drive() {
+  const ORIGIN = 'http://localhost:8765', size = [1426, 863], report = { size, scenes: [], pageErrors: [] };
+  const browser = await chromium.launch({ channel: process.env.CHANNEL || undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  const context = await browser.newContext({ viewport: { width: size[0], height: size[1] } });
+  await context.route((url) => url.origin === ORIGIN || url.hostname === 'cdn.jsdelivr.net', (route) => {
+    const url = new URL(route.request().url()), three = /\/three@0\.160\.0\/(.+)$/.exec(url.pathname), file = three ? path.join(root, 'node_modules/three', three[1]) : path.join(root, decodeURIComponent(url.pathname));
+    if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) return route.fulfill({ status: 404, body: '' });
+    return route.fulfill({ status: 200, contentType: { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css' }[path.extname(file)] ?? 'application/octet-stream', headers: { 'access-control-allow-origin': '*' }, body: fs.readFileSync(file) });
+  });
+  const page = await context.newPage();
+  page.on('console', (message) => { if (message.type() === 'error') report.pageErrors.push(`[page error] ${message.text()} ${message.location().url}`); });
+  page.on('pageerror', (error) => report.pageErrors.push(`[page error] ${error.message}`));
+  const call = (name, ...args) => page.evaluate(([fn, list]) => window.__viewer[fn](...list), [name, args]), settle = scenes.settle ?? 2, seconds = scenes.seconds ?? 5;
+  try {
+    await page.goto(`${ORIGIN}/web/index.html?noauto=1`); await page.waitForFunction(() => window.__viewer?.loadAndProbe); await page.waitForTimeout(3000);
+    for (const scene of scenes.list) {
+      const result = await call('loadAndProbe', scene.load, settle, seconds); result.key = scene.key; report.scenes.push(result);
+      await page.screenshot({ path: path.join(latest, `${scene.key}.jpg`), type: 'jpeg', quality: 80 }); console.log('·', scene.key, result.error ?? `${result.loadMs} ms`);
+    }
+    report.revisit = { ...await call('loadAndProbe', scenes.list[0].load, settle, seconds), key: scenes.list[0].key };
+    report.rapid = { ...await call('rapid', scenes.rapid.list, settle, seconds), key: 'rapid-switch', compare: scenes.rapid.compare };   // several loads without waiting, measure the last
+    for (const d of scenes.determinism) { const go = () => call('seededRun', d.load, d.seed ?? 1, d.dt ?? 1 / 30, d.steps ?? 600), a = await go(), b = await go(); (report.determinism ??= []).push({ key: d.key, expect: d.expect ?? {}, a, b }); }   // same seed twice
+    for (const w of scenes.twice) { const a = await call('loadAndProbe', w.load, settle, seconds), b = await call('loadAndProbe', w.load, settle, seconds); (report.twice ??= []).push({ key: w.key, a, b }); }
+    for (const name of ['backTest', 'animTest', 'failKeepTest', 'bridgeTest']) report[name] = await call(name).catch((error) => ({ error: String(error.message ?? error) }));   // back navigation (A9), pending animations (A11), failed load keeps the scene (WP2), bridge (A1)
+  } catch (error) { report.fatal = String(error.message ?? error); }
+  await browser.close();
+  return report;
+}
+const rep = await drive(); fs.writeFileSync(path.join(latest, 'report.json'), JSON.stringify(rep, null, 1));
+const pageErrors = rep.pageErrors, base = fs.existsSync(basef) ? JSON.parse(fs.readFileSync(basef, 'utf8')) : null;
 
 const fails = [], warns = [], CONTENT = ['entities', 'chains', 'residues', 'ligands'];
-/* T8: the app must run the same bytes as the viewer source (web/index.html in the repo, glow_viewer/index.html in the working folder) */
-{ const sha = (f) => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
-  for (const name of ['index.html', 'dev.html']) {
-    const src = [path.join(root, '..', 'web', name), path.join(root, '..', 'glow_viewer', name)].find(f => fs.existsSync(f)), app = path.join(root, 'app', name);
-    if (src && fs.existsSync(app)) { const a = sha(src), b = sha(app); console.log(`sha256 ${name}：${a.slice(0, 16)}…${a === b ? '' : '　✗ app 里的副本不同 ' + b.slice(0, 16) + '…'}`); if (a !== b) fails.push(`app/${name} 和源文件 ${path.relative(root, src)} 不一致（同步失败？）`); } } }
 if (rep.fatal) fails.push('运行中断：' + rep.fatal);
 const row = (...c) => console.log(c.map((x, i) => String(x ?? '—').padEnd([22, 8, 8, 8, 9, 7, 7, 8, 30][i] || 10)).join(''));
 row('场景', '载入s', '实体', '链', '残基', '配体', 'FPS', '几何体', '过程计数');

@@ -20,7 +20,7 @@
 | `assets/index.html`、`viewer.html` | 经典 Viewer，两份相同 |
 | `assets/dev.html` | 开发者工作台 |
 
-ZIP 只带经典 Viewer。用 Studio 做作品或开发插件，需要完整仓库或桌面版。
+ZIP 只带经典 Viewer。用 Studio 做作品或开发插件，需要完整仓库。
 
 ## 维护
 

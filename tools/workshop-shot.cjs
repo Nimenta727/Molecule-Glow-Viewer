@@ -1,4 +1,4 @@
-// Usage: node tools/workshop-shot.cjs [output-dir]   (needs Playwright; Chromium; the vendored desktop/vendor/three stands in for the CDN copy)
+// Usage: node tools/workshop-shot.cjs [output-dir]   (needs Playwright; Chromium; node_modules/three stands in for the CDN copy)
 // Serves the repository to a headless browser through request interception (no server process), opens the Viewer's workshop dialog, expands a work's details and screenshots it.
 const { chromium } = require('playwright'); const fs = require('node:fs'), path = require('node:path');
 const ROOT = path.resolve(__dirname, '..'), ORIGIN = 'http://localhost:8765', OUT = process.argv[2] || 'docs/images';
@@ -9,7 +9,7 @@ const TYPES = { '.html': 'text/html', '.mjs': 'text/javascript', '.js': 'text/ja
   await context.route('**/*', (route) => {
     const url = new URL(route.request().url());
     const cdn = /^https:\/\/cdn\.jsdelivr\.net\/npm\/three@0\.160\.0\/(.+)$/.exec(url.href);   // the same Three.js version, from the vendored copy
-    if (cdn) { const f = [path.join(ROOT, 'desktop/vendor/three', cdn[1]), path.join(ROOT, 'desktop/node_modules/three', cdn[1])].find((file) => fs.existsSync(file)) ?? ''; return fs.existsSync(f) ? route.fulfill({ status: 200, contentType: 'text/javascript', body: fs.readFileSync(f) }) : route.abort(); }
+    if (cdn) { const f = [path.join(ROOT, 'node_modules/three', cdn[1])].find((file) => fs.existsSync(file)) ?? ''; return fs.existsSync(f) ? route.fulfill({ status: 200, contentType: 'text/javascript', body: fs.readFileSync(f) }) : route.abort(); }
     if (url.origin !== ORIGIN) { console.log('ABORT', url.href.slice(0, 120)); return route.abort(); }
     const file = path.join(ROOT, decodeURIComponent(url.pathname));
     if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { console.log('404', url.pathname); return route.fulfill({ status: 404, body: 'not found' }); }

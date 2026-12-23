@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: npm ci --prefix desktop
+      - run: npm ci
       - run: npm i --no-save --no-package-lock playwright@1.50.1
       - run: npx playwright install --with-deps chromium
       - run: pip install numpy scipy

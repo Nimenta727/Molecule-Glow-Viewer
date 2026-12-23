@@ -103,7 +103,7 @@ test('a v3 scene package published from Studio is checked, indexed and found by 
     const scene = (publication, id = 'tester.lab-one') => ({ format: 'glow-scene', schemaVersion: 3, id, title: 'Lab one', units: { length: 'meter', time: 'second' }, assets: [], nodes: [{ id: 'root', name: 'Root', parentId: null, assetId: null, visible: true,
       transform: { position: [0, 0, 0], rotation: [0, 0, 0, 1], scale: [1, 1, 1] } }], timeline: { duration: 0, tracks: [] }, dependencies: [], evidence: [{ type: 'illustrative', citation: 'test' }], tools: [], resources: [], publication });
     const publish = async (publication, id) => { const s = scene(publication, id); fs.writeFileSync(path.join(dir, 'community/packs', `${s.id}.glow`), await writeScenePackage(s, new Map())); };
-    const run = (script) => spawnSync(process.execPath, [script], { cwd: new URL('.', root).pathname, env: { ...process.env, GLOW_WORKSHOP_DIR: dir }, encoding: 'utf8' });
+    const run = (script) => spawnSync(process.execPath, [script], { cwd: new URL('.', root), env: { ...process.env, GLOW_WORKSHOP_DIR: dir }, encoding: 'utf8' });
     const base = { license: 'CC-BY-4.0', author: { name: 'Tester', url: 'https://example.org/t' }, topic: 'protein', description: 'A lab.', updated: '2026-11-21', tags: ['lab'] };
     await publish(base);
     let result = run('workshop/tools/validate.mjs'); assert.equal(result.status, 0, result.stdout); assert.match(result.stdout, /tester\.lab-one\.glow — Lab one（场景包）/);

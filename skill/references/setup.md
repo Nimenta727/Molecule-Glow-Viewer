@@ -4,7 +4,6 @@
 
 - 新版 Chrome 或 Edge，支持 WebGL2。
 - 能访问 `models.rcsb.org`、`data.rcsb.org`、`files.rcsb.org`（结构）和 `cdn.jsdelivr.net`（Three.js）。自动讲解和功能位点还要 `rest.uniprot.org`。
-- 桌面版已内置 Three.js，并会缓存下载过的结构。
 
 ## 打开
 
@@ -12,7 +11,7 @@
 |---|---|
 | 经典 Viewer | 双击 `assets/index.html` |
 | 工作台 `dev.html`、嵌入 | 必须用 http：在 `assets/` 里运行 `python -m http.server`，再打开 `http://localhost:8000/dev.html` |
-| 新 Viewer、Studio | 用桌面版；或在仓库运行 `npm ci`，在根目录开本地服务器 |
+| 新 Viewer、Studio | 在仓库根目录运行 `npm ci`，再运行 `npm run dev` |
 
 看到分子、状态栏显示“完成”，说明正常。
 
@@ -28,9 +27,7 @@
 
 ## 断网使用
 
-最简单的是桌面版：联网打开一次结构，之后断网可用。
-
-经典网页版要自己准备：
+经典版可以断网使用，要自己准备：
 
 1. 下载 `three@0.160.0` 的 `build/` 和 `examples/jsm/`，放到 HTML 旁边的 `three/`。
 2. 把 HTML 里 importmap 的两个地址改成本地路径。

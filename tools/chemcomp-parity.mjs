@@ -15,7 +15,7 @@ const FIX = path.join(ROOT, 'plugins/structure/test/fixtures');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const dir = process.argv[2], out = process.argv.includes('--output') ? process.argv[process.argv.indexOf('--output') + 1] : null;
 if (!dir) { console.error('usage: node tools/chemcomp-parity.mjs <structures-dir> [--output file]'); process.exit(2); }
-const THREE = await import(pathToFileURL(path.join(ROOT, 'desktop/node_modules/three/build/three.module.js')));
+const THREE = await import(pathToFileURL(path.join(ROOT, 'node_modules/three/build/three.module.js')));
 
 const between = (src, a, b) => { const i = src.indexOf(a), j = src.indexOf(b, i); if (i < 0 || j < 0) throw new Error('marker not found: ' + a); return src.slice(i, j); };
 const rcsb = read('src/data/rcsb.js'), molecules = read('src/repr/molecules.js'), palettes = read('src/repr/palettes.js');

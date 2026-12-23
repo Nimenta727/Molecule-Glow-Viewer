@@ -1,6 +1,6 @@
 {
   "name": "molecule-glow-platform",
-  "version": "0.1.0",
+  "version": "0.13.0",
   "private": true,
   "scripts": {
     "dev": "node tools/dev-server.mjs --open",
@@ -12,5 +12,8 @@
   "dependencies": {
     "@cfworker/json-schema": "4.1.6",
     "@zip.js/zip.js": "2.25.0"
+  },
+  "devDependencies": {
+    "three": "0.160.0"
   }
 }

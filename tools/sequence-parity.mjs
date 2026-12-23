@@ -11,7 +11,7 @@ const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const dir = process.argv[2], out = process.argv.includes('--output') ? process.argv[process.argv.indexOf('--output') + 1] : null;
 if (!dir) { console.error('usage: node tools/sequence-parity.mjs <structures-dir> [--output file]'); process.exit(2); }
-const THREE = await import(pathToFileURL(path.join(ROOT, 'desktop/node_modules/three/build/three.module.js')));
+const THREE = await import(pathToFileURL(path.join(ROOT, 'node_modules/three/build/three.module.js')));
 const ctx = vm.createContext({ THREE, IGNORE_LIGANDS: new Set(['HOH', 'WAT']) });
 vm.runInContext(read('src/data/parse.js'), ctx);
 // parseLoop lives in rcsb.js next to browser-only code; run just that function

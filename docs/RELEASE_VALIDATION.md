@@ -1,4 +1,4 @@
-# 测试与发布
+# 测试
 
 需要 Node.js 20 或更高版本。命令都在仓库根目录运行。
 
@@ -18,56 +18,38 @@ node workshop/tools/validate.mjs          # 工坊场景包
 
 | 改了什么 | 另外要跑 |
 |---|---|
-| `src/` | `node tools/sync-copies.mjs`，再跑 `desktop/scripts/regress.mjs` |
+| `src/` | `node tools/sync-copies.mjs`，再跑 `node tools/classic-regress.mjs`（要联网） |
 | 机制或数值代码 | 对应的 `tools/*-parity.mjs`；被锁定的源码还要重跑基线，见 [parity](parity/README.md) |
 | 界面 | 对应的 `tools/*-check.cjs`，并看 1440 和 560 像素宽的截图 |
 | 插件清单 | `node workshop/tools/build-plugins.mjs` |
 | 工坊内容 | `node workshop/tools/build-index.mjs` |
 
-浏览器检查需要 Playwright（`npm install --no-save playwright` 和 `npx playwright install chromium`）。它们不在 CI 里，要手动跑。软件渲染的帧率不能代表显卡。
+浏览器检查需要 Playwright（`npm install --no-save playwright` 和 `npx playwright install chromium`）。除下一节列出的以外都不在 CI 里，要手动跑。软件渲染的帧率不能代表显卡。
 
-## 2. 桌面产物
+## 2. CI 里的浏览器检查
 
-下面用 PowerShell：
+`platform.yml` 在单元测试之后运行：
 
-```powershell
-npm ci --prefix desktop
-node tools/fetch-smoke-structures.mjs --dir desktop/dist/smoke-structures
-
-# 暂存目录
-node desktop/scripts/package-platform.cjs --stage-only
-node tools/platform-release-smoke.cjs --stage <上一步输出的目录> --fixtures desktop/dist/smoke-structures --output desktop/dist/gate-stage
-
-# 真正的 EXE
-node desktop/scripts/package-platform.cjs
-$candidate = Get-Content desktop/dist/release/candidate.json | ConvertFrom-Json
-$exe = Join-Path 'desktop/dist/release' $candidate.file
-node tools/platform-release-smoke.cjs --exe $exe --fixtures desktop/dist/smoke-structures --output desktop/dist/gate-exe
-node tools/security-smoke.cjs --exe $exe --live --output desktop/dist/gate-security
+```bash
+node tools/fetch-smoke-structures.mjs --dir fixtures/structures   # 测试用的真实结构，不进 git
+node tools/parity-numerics.mjs --fixtures fixtures/structures --output dist/parity-numerics.json
+node tools/security-check.cjs            # 恶意坐标文件、新旧两版的嵌入授权
+node tools/studio-smoke.cjs              # Studio 制作、保存、导出，再用新 Viewer 播放
+node tools/original-view-check.cjs fixtures/structures dist/original-view
+node tools/package-skill.mjs             # 打包并核对 Skill ZIP
 ```
 
-**六个运行案例**：经典默认入口、Studio 保存与导出、新 Viewer 打开本地结构、ATP 合酶、KcsA、腺苷酸激酶。
-**四个安全案例**：恶意坐标文件、新旧两版的嵌入授权、联网缓存。
-
+- 用本机的 Chrome 代替 Playwright 自带的浏览器：设环境变量 `CHANNEL=chrome`。
 - 测试用的结构有固定哈希。RCSB 改了文件就会失败，要人工确认，不能直接更新哈希。
-- 测试期间不允许联网补数据，也不能从仓库借模块。
-- 同一个 EXE 的两套测试要先后运行，不要同时启动。
+- 输出都写到 `dist/`，不进 git。
 
 ## 3. 发布
 
-1. 更新 `desktop/package.json` 的版本。
-2. 写 `docs/releases/desktop-v<版本>.md`。第一行是发行标题；发布流程必须有这个文件。
-3. 上一版的说明要点并入 [HISTORY](HISTORY.md)，然后删除旧文件。
-4. 更新 [STATUS](STATUS.md)。
-5. 推送标签 `desktop-v<版本>`，或在 Actions 里手动运行 `desktop-release.yml`。
-
-流程先跑完整检查（`platform.yml`），全部通过才建发行页，并附上 EXE、Skill ZIP、验证证据、`release-manifest.json` 和 `SHA256SUMS.txt`。标签必须与版本一致，源码必须没有未提交的改动。
-
-EXE 没有签名，发行说明里要写明。没做到的事也要写。
+合并到 `main` 后，`pages.yml` 自动更新在线版（经典版和工坊）。新 Viewer 和 Studio 没有在线版。Skill ZIP 由 `package-skill.mjs` 生成，版本号取自根目录的 `package.json`。
 
 ## 4. 结果怎么说
 
-- 源码测试、暂存目录、真实 EXE 是三件事，分别说明。
+- 单元测试和真实浏览器里的检查是两件事，分别说明。
 - 场景包校验通过只说明数据合法，不说明机制正确。
 - 软件渲染通过不等于显卡验收通过。
 - 同一种子能重放不等于科学上有效。

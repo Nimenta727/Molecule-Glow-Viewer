@@ -20,9 +20,6 @@
 <!-- @include ui/startup.js -->
 </script>
 <!-- @include ui/body.html -->
-<script>
-<!-- @include ui/desktop-groups.js -->
-</script>
 <script type="module">
 <!-- @include core/boot.js -->
 <!-- @include data/presets.js -->

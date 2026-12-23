@@ -10,7 +10,7 @@ import { createMachine, normalizeMachine } from '../plugins/motion/conformation-
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const arg = (name) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : null);
-const THREE = await import(pathToFileURL(arg('--three') ?? path.join(ROOT, 'desktop/node_modules/three/build/three.module.js')));
+const THREE = await import(pathToFileURL(arg('--three') ?? path.join(ROOT, 'node_modules/three/build/three.module.js')));
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const lines = []; let bad = 0, total = 0;
 const check = (what, same, detail) => { total++; if (!same) bad++; lines.push(`${same ? 'ok  ' : 'DIFF'} ${what}${same ? '' : ' - ' + detail}`); };

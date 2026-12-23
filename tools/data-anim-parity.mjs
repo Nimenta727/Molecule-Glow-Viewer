@@ -16,7 +16,7 @@ import { DataAnimation } from '../plugins/simulation/data-animation.mjs';
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const dir = process.argv[2], out = process.argv.includes('--output') ? process.argv[process.argv.indexOf('--output') + 1] : null;
 if (!dir) { console.error('usage: node tools/data-anim-parity.mjs <structures-dir> [--output file]'); process.exit(2); }
-const THREE = await import(pathToFileURL(path.join(ROOT, 'desktop/node_modules/three/build/three.module.js')));
+const THREE = await import(pathToFileURL(path.join(ROOT, 'node_modules/three/build/three.module.js')));
 const V = (p) => new THREE.Vector3(...p);
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const pack = (name) => JSON.parse(read(`workshop/official/packs/official.${name}.glow`)).scene.animation;

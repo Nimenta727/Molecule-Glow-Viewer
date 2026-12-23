@@ -1,14 +1,14 @@
 // The development server (npm run dev) in a real browser: saving a source file reloads the page and what was open comes back, in the Viewer, the Studio and the classic version; an error in the code loses nothing.
 //   node tools/dev-reload-check.cjs [folder with 1AKE.cif]        (works on a copy of the repository in the temporary folder; CHANNEL=chrome uses the installed Chrome)
 const { chromium } = require('playwright'); const fs = require('node:fs'), os = require('node:os'), path = require('node:path'), assert = require('node:assert/strict');
-const REPO = path.resolve(__dirname, '..'), FIXTURES = path.resolve(process.argv[2] ?? path.join(REPO, 'desktop/dist/smoke-structures')), ROOT = fs.mkdtempSync(path.join(os.tmpdir(), 'glow-dev-check-'));
+const REPO = path.resolve(__dirname, '..'), FIXTURES = path.resolve(process.argv[2] ?? path.join(REPO, 'fixtures/structures')), ROOT = fs.mkdtempSync(path.join(os.tmpdir(), 'glow-dev-check-'));
 (async () => {
   for (const name of ['apps', 'packages', 'plugins', 'src', 'web', 'workshop', 'skill', 'tools', 'node_modules']) fs.cpSync(path.join(REPO, name), path.join(ROOT, name), { recursive: true });
   const { startDevServer } = await import('./dev-server.mjs'), server = await startDevServer({ root: ROOT, port: 8931 }), base = `http://localhost:${server.port}`;
   const browser = await chromium.launch({ channel: process.env.CHANNEL || undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   try {
     await context.route(/^https:/, (route) => {
-      const url = route.request().url(), cdn = /three@0\.160\.0\/(.+)$/.exec(url), code = /([0-9A-Za-z]{4})\.cif$/.exec(url), file = cdn ? path.join(REPO, 'desktop/node_modules/three', cdn[1]) : code ? path.join(FIXTURES, `${code[1].toUpperCase()}.cif`) : '';
+      const url = route.request().url(), cdn = /three@0\.160\.0\/(.+)$/.exec(url), code = /([0-9A-Za-z]{4})\.cif$/.exec(url), file = cdn ? path.join(REPO, 'node_modules/three', cdn[1]) : code ? path.join(FIXTURES, `${code[1].toUpperCase()}.cif`) : '';
       return file && fs.existsSync(file) ? route.fulfill({ status: 200, contentType: cdn ? 'text/javascript' : 'text/plain', headers: { 'access-control-allow-origin': '*' }, body: fs.readFileSync(file) }) : route.abort();
     });
     const edit = (file, from, to) => { const full = path.join(ROOT, file), text = fs.readFileSync(full, 'utf8'); assert.ok(text.includes(from), `${file}: ${from}`); fs.writeFileSync(full, text.replace(from, to)); };

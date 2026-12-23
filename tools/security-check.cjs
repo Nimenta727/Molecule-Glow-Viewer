@@ -1,11 +1,14 @@
-// Actual Electron renderer regression: parser -> DOM and real parent/iframe consent UI.
+// Security regressions in a real browser: text from a coordinate file never becomes HTML in the classic viewer, and an embedding page gets nothing from either viewer without the user's consent.
+//   node tools/security-check.cjs [output-dir]        (Playwright with Chromium; CHANNEL=chrome uses the installed Chrome; no network: any other request fails the check)
 const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
-const { spawn, execFileSync } = require('node:child_process');
-const repo = path.resolve(__dirname, '..');
+const { chromium } = require('playwright');
+const repo = path.resolve(__dirname, '..'), ORIGIN = 'http://localhost:8765';
+const KNOWN = new Set();
+const TYPES = { '.html': 'text/html', '.mjs': 'text/javascript', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
 
-async function probe({ kind, cif, network }) {
+async function probe({ kind, cif }) {
   const assert = (ok, message) => { if (!ok) throw Error(message); };
   const wait = async (predicate, label) => {
     const end = Date.now() + 60000;
@@ -16,20 +19,6 @@ async function probe({ kind, cif, network }) {
   function inject(w, name, text) {
     const transfer = new w.DataTransfer(); transfer.items.add(new w.File([text], name));
     const input = w.document.querySelector('#file'); input.files = transfer.files; input.dispatchEvent(new w.Event('change', { bubbles: true }));
-  }
-  if (kind === 'network-live') {
-    await wait(() => window.glowDesktop?.cacheInfo, 'desktop cache');
-    const before = await glowDesktop.cacheInfo();
-    const fetchBytes = async () => {
-      const response = await fetch(network.url); assert(response.ok, 'live HTTP failed');
-      const bytes = await response.arrayBuffer();
-      const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(x=>x.toString(16).padStart(2,'0')).join('');
-      assert(hash === network.sha256, 'live structure hash mismatch'); return bytes.byteLength;
-    };
-    const size = await fetchBytes(), first = await glowDesktop.cacheInfo(); await fetchBytes(); const second = await glowDesktop.cacheInfo();
-    assert(first.miss === before.miss + 1 && second.hit === first.hit + 1, 'network/cache path not exercised');
-    assert(size === network.bytes && second.files === 1, 'partial or duplicated cache payload');
-    return {liveRetrieval:true, hash:network.sha256, bytes:size, atomicDiskCache:true, subsequentCacheHit:true};
   }
   if (kind === 'classic-dom') {
     await wait(() => window.__viewer && window.glow, 'classic');
@@ -60,7 +49,7 @@ async function probe({ kind, cif, network }) {
   const frame = document.createElement('iframe'); frame.id = 'security-viewer'; frame.title = '嵌入权限回归';
   frame.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;background:white;border:0;z-index:100';
   const classic = kind === 'embed-classic';
-  frame.src = classic ? 'app://glow/index.html?dev=1&ws=local-test&startup=skip&q=low' : 'app://glow/apps/viewer-web/index.html?dev=1&startup=skip'; document.body.append(frame);
+  frame.src = classic ? '/web/index.html?dev=1&ws=local-test&startup=skip&q=low' : '/apps/viewer-web/index.html?dev=1&startup=skip'; document.body.append(frame);
   const child = frame.contentWindow;
   await wait(() => typeof child.glow?.run === 'function' && (classic || child.document.querySelector('#status').textContent === '基础几何示例'), 'embedded Viewer');
   if (!classic) {
@@ -101,30 +90,27 @@ async function probe({ kind, cif, network }) {
     explicitPrivateFileRead:true, revoke:true, sceneChange:true, exportBytes:classic ? JSON.stringify(pack.result).length : atob(pack.result.data).length };
 }
 
-async function main(args = process.argv.slice(2)) {
-  const option = name => args.includes(name) ? args[args.indexOf(name)+1] : undefined;
-  const output = path.resolve(option('--output') ?? 'desktop/dist/security-smoke'); fs.mkdirSync(output,{recursive:true});
-  const stage = path.resolve(option('--stage') ?? execFileSync(process.execPath,['desktop/scripts/package-platform.cjs','--stage-only'],{cwd:repo,encoding:'utf8'}).trim().split(/\r?\n/).at(-1));
-  const exe = option('--exe') ? path.resolve(option('--exe')) : path.join(repo,'desktop/node_modules/electron/dist/electron.exe');
-  const reports = [];
-  for (const kind of ['classic-dom','embed-consent','embed-classic', ...(option('--live') ? ['network-live'] : [])].filter(kind => !option('--case') || kind === option('--case'))) {
-    const dir=path.join(output,kind);fs.mkdirSync(dir,{recursive:true});
-    const profile=path.join(dir,'profile'), script=path.join(dir,'probe.js'), reportFile=path.join(dir,'report.json');
-    fs.writeFileSync(script,`(${probe.toString()})(${JSON.stringify({kind,network:require('./fixtures/structures.json').structures.find(x=>x.id==='1K4C'),cif:fs.readFileSync(path.join(repo,'tools/fixtures/security/malicious.cif'),'utf8')})})`);
-    const env={...process.env,GLOW_SMOKE:'120',GLOW_SMOKE_JS:script,GLOW_SMOKE_REPORT:reportFile,GLOW_SMOKE_PROFILE:profile,
-      GLOW_SMOKE_OFFLINE:kind==='network-live'?'0':'1',GLOW_QUERY:'?ws=local-test&startup=skip&q=low'};
-    delete env.ELECTRON_RUN_AS_NODE;delete env.GLOW_PAGE;
-    if(kind!=='classic-dom')env.GLOW_PAGE='studio.html';
-    const out=fs.openSync(path.join(dir,'stdout.log'),'w'),err=fs.openSync(path.join(dir,'stderr.log'),'w');
-    const child=spawn(exe,[...(option('--exe')?[]:[stage]),'--enable-unsafe-swiftshader','--use-angle=swiftshader',`--user-data-dir=${profile}`],{env,windowsHide:true,stdio:['ignore',out,err]});
-    let timer;
-    try {
-      const code=await Promise.race([new Promise((resolve,reject)=>{child.once('error',reject);child.once('exit',resolve);}),new Promise((_,reject)=>{timer=setTimeout(()=>{child.kill();reject(Error(kind+' timeout'));},150000);})]);
-      const report=JSON.parse(fs.readFileSync(reportFile));assert.equal(code,0,JSON.stringify(report.errors));assert.equal(report.ok,true,JSON.stringify(report.errors));
-      reports.push({kind,result:report.result,packaged:report.packaged,build:report.build});console.log(kind+': ok');
-    }finally{clearTimeout(timer);fs.closeSync(out);fs.closeSync(err);}
-  }
-  fs.writeFileSync(path.join(output,'summary.json'),JSON.stringify({ok:true,reports},null,2));
+async function main(output = path.join(repo, 'dist/security-check')) {
+  fs.mkdirSync(output, { recursive: true });
+  const cif = fs.readFileSync(path.join(repo, 'tools/fixtures/security/malicious.cif'), 'utf8');
+  const browser = await chromium.launch({ channel: process.env.CHANNEL || undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  try {
+    for (const kind of ['classic-dom', 'embed-consent', 'embed-classic']) {
+      const context = await browser.newContext({ viewport: { width: 1440, height: 900 } }), errors = [];
+      await context.route('**/*', (route) => {
+        const url = new URL(route.request().url()), three = url.hostname === 'cdn.jsdelivr.net' && /\/three@0\.160\.0\/(.+)$/.exec(url.pathname);
+        if (url.hostname === 'files.rcsb.org') return route.abort();   // the classic viewer's own start scene
+        if (!three && url.origin !== ORIGIN) { if (!KNOWN.has(url.hostname)) errors.push('unexpected external request: ' + url.href); return route.abort(); }
+        const file = three ? path.join(repo, 'node_modules/three', three[1]) : path.join(repo, decodeURIComponent(url.pathname));
+        if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) return route.fulfill({ status: 404, body: '' });
+        return route.fulfill({ status: 200, contentType: TYPES[path.extname(file)] ?? 'application/octet-stream', headers: { 'access-control-allow-origin': '*' }, body: fs.readFileSync(file) });
+      });
+      const page = await context.newPage(); page.on('pageerror', (error) => errors.push(error.message));
+      await page.goto(ORIGIN + (kind === 'classic-dom' ? '/web/index.html?ws=local-test&startup=skip&q=low' : '/apps/studio-web/index.html?startup=skip'));
+      const result = await page.evaluate(`(${probe.toString()})(${JSON.stringify({ kind, cif })})`);
+      for (const [name, width] of [['normal', 1440], ['narrow', 560]]) { await page.setViewportSize({ width, height: 900 }); await page.screenshot({ path: path.join(output, `${kind}-${name}.png`) }); }
+      assert.deepEqual(errors, [], kind); console.log(`${kind}: ok ${JSON.stringify(result)}`); await context.close();
+    }
+  } finally { await browser.close(); }
 }
-module.exports={main};
-if(require.main===module)main().catch(error=>{console.error(error);process.exitCode=1;});
+main(process.argv[2]).catch((error) => { console.error(error); process.exit(1); });
