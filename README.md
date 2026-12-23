@@ -36,6 +36,8 @@ python -m http.server --bind 127.0.0.1 8000
 | Studio | http://localhost:8000/apps/studio-web/ |
 | 经典版 | http://localhost:8000/web/ |
 
+改代码时用 `npm run dev` 代替上面第二条命令：保存文件后网页自动刷新，并恢复打开的内容和视角，见[新 Viewer 说明](apps/viewer-web/README.md#边改边看)。
+
 第一次打开结构需要联网。在新 Viewer 里看分子，要先在“结构”页启用“官方结构插件”。
 
 ## 项目现状
