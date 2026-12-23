@@ -8,8 +8,8 @@ import { rangeTypeFor } from './representation.mjs';
  * (it is saved with the work, in the structure file's viewer state, and read back by both the Studio and the Viewer); no executable content. `lookFor` turns the rules into the two
  * per-residue questions the representation asks (`colorOf(atom)`, `styleOf(atom)`); the representation does the drawing (representation.mjs, `look`).
  */
-export const LOOK_STYLES = Object.freeze(['cartoon', 'backbone', 'blob', 'sticks', 'ballstick', 'hidden']);
-export const STYLE_LABELS = Object.freeze({ cartoon: '卡通', backbone: '主链', blob: '团块', sticks: '价键（按原子的棍状模型）', ballstick: '球棍（原子球加键）', hidden: '隐藏' });
+export const LOOK_STYLES = Object.freeze(['cartoon', 'backbone', 'blob', 'sticks', 'ballstick', 'original', 'hidden']);
+export const STYLE_LABELS = Object.freeze({ cartoon: '卡通', backbone: '主链', blob: '团块', sticks: '价键（按原子的棍状模型）', ballstick: '球棍（原子球加键）', original: '原始结构（文件里的全部原子）', hidden: '隐藏' });
 export const MAX_STICK_RESIDUES = 100000, MAX_BALL_RESIDUES = 20000;   // atom-level drawing: the bond model of a whole protein (or a small ribosome) as instanced cylinders; ball-and-stick adds a sphere per atom, so it is held lower
 export const PROPERTY_SCHEMES = Object.freeze({ bfactor: 'B 因子（柔性）', hydrophobicity: '疏水性', charge: '电荷', secondary: '二级结构', rainbow: '彩虹（N→C）' });
 export const MAX_STYLE_RULES = 64, MAX_EXPRESSION = 400, BANDS = 12;

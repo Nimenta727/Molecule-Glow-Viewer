@@ -40,6 +40,7 @@ import { createSequenceBar } from './sequence-bar.mjs';
 import { SELECTION_HELP, describeSelection, selectionSpace, evaluateSelection } from '../../plugins/structure/selection.mjs';
 import { residueConfidence, confidenceColor, residueIdentity } from '../../plugins/structure/confidence.mjs';
 import { lookFor, applyStyle, validateStyles } from '../../plugins/structure/look.mjs';
+import { describeOriginal, describeAtom, depositedEvidence } from '../../plugins/structure/original.mjs';
 import { sequenceRows } from '../../plugins/structure/sequence.mjs';
 import { displayCenter } from '../../plugins/motion/state-pair.mjs';
 import { cameraAt } from '../../packages/schema/camera-track.mjs';
@@ -99,7 +100,7 @@ const REPRESENTATION = `${STRUCTURE}.preview`;
 const STYLES = new Set(STRUCTURE_STYLES);
 // Mechanism cameras frame the step's participants but never closer than this fraction of the whole structure's radius.
 const MECHANISM_CONTEXT = 0.5;
-const STRUCTURE_LABELS = { residue: '残基', ligand: '配体' };
+const STRUCTURE_LABELS = { residue: '残基', ligand: '配体', water: '水分子' };
 const EVIDENCE_LABELS = { source: '来源', experimental: '实验', derived: '推导', modelled: '建模', illustrative: '示意' };
 const MODE_LABELS = { cell: '细胞', system: '局部系统', protein: '蛋白质', mechanism: '反应机理' };
 const functionalDescription = (scene, player) => player?.functionalDescription ?? (Array.isArray(scene?.legacy?.scene?.core) && scene.legacy.scene.core.length
@@ -110,6 +111,9 @@ const host = createPluginHost({
   getScene: () => active?.store.getSnapshot() ?? null,
   dispatch: () => { throw new Error('这个入口用于查看。请在制作台编辑场景。'); },
 });
+
+/** The representation the whole structure is drawn in. */
+const representationOf = (loaded) => loaded?.representationSource?.provenance?.viewerStyle ?? defaultStyleFor(loaded?.scene);
 
 function setStatus(message) {
   elements.status.textContent = message;
@@ -163,7 +167,7 @@ function syncControls() {
   elements['cell-controls'].hidden = !structureEnabled || !active?.model || !['wholeCell', 'cellCorner', 'translation'].includes(active?.legacyProcess ?? active?.scene.legacy?.scene?.process);
   elements['take-apart-controls'].hidden = !structureEnabled || !active?.model || !active?.representationSource;
   elements['representation-controls'].hidden = !structureEnabled || !active?.representationSource;
-  elements['representation-style'].value = active?.representationSource?.provenance?.viewerStyle ?? defaultStyleFor(active?.scene);
+  elements['representation-style'].value = representationOf(active);
   elements['functional-evidence'].hidden = elements['representation-style'].value !== 'functional';
   if (!elements['functional-evidence'].hidden) elements['functional-evidence'].textContent = functionalDescription(active?.scene, active?.player);
 }
@@ -301,6 +305,7 @@ function boot() {
           };
         }
         loaded = await importer.importScene(structure, { signal: combined, assembly: input.assembly });
+        structureSources(loaded.scene)[0].provenance.viewerStyle = 'original';   // a coordinate file opens as it was deposited; the simplified representations are a choice
       } else {
         if (input.demo) {
           const { fourModesDemo } = await import('./four-modes-demo.mjs');
@@ -485,6 +490,8 @@ function boot() {
   }
 
   function showStructurePick(selection) {
+    const picked = selection?.exact ? selection.atom : undefined;   // one atom of the original view: the rest of the page works with its residue or ligand
+    if (picked) selection = active?.structureTargets?.get(structureObjectId(selection.kind, picked, selection.sourceAssetId)) ?? selection;
     if (active) active.structureSelection = selection;
     viewport.setPointSelection(selection);
     if (selection && active) active.selectionSet = undefined;
@@ -499,7 +506,7 @@ function boot() {
     if (!selection) return;
     const { kind, atom } = selection;
     const copy = atom.assemblyCopy ? ` · 组装副本 ${atom.assemblyCopy}` : '';
-    card.textContent = `${STRUCTURE_LABELS[kind]} ${atom.residueName} · 作者编号 ${atom.authChainId || '—'}:${atom.authSeqId || '—'}${atom.insertionCode || ''} · 标签编号 ${atom.labelChainId || '—'}:${atom.labelSeqId || '—'}${copy}`;
+    card.textContent = `${STRUCTURE_LABELS[kind]} ${atom.residueName} · 作者编号 ${atom.authChainId || '—'}:${atom.authSeqId || '—'}${atom.insertionCode || ''} · 标签编号 ${atom.labelChainId || '—'}:${atom.labelSeqId || '—'}${copy}${picked ? ` · ${describeAtom(picked)}` : ''}`;
     elements['structure-tools'].open = true;
   }
 
@@ -1002,6 +1009,8 @@ function boot() {
     active.modeState = undefined;
     viewport.setCamera(camera);
     drawAnnotationsNow();
+    showOriginalNote();
+    showPresentation();
     showPose();
     if (active.structureSelection) {
       const { kind, atom } = active.structureSelection;
@@ -1009,6 +1018,13 @@ function boot() {
     }
   }
 
+  /** What the original view of this file shows and what it cannot show; only while that view is on. */
+  function showOriginalNote() {
+    const box = elements['original-note'], on = Boolean(active?.model) && representationOf(active) === 'original';
+    box.hidden = !on;
+    if (!on) return;
+    elements['original-note-list'].replaceChildren(...describeOriginal(active.model).lines.map((text) => { const line = document.createElement('li'); line.textContent = text; return line; }));
+  }
   let viewPanel = null;   // the 查看 page (apps/viewer-web/view-panel.mjs); made once the command queue exists
   function showStructureSummary() {
     const model = active?.model;
@@ -1031,6 +1047,7 @@ function boot() {
       return line;
     }));
     showStructureParts();
+    showOriginalNote();
     if (!summary) return;
     if (!model) { summary.textContent = ''; summary.hidden = true; return; }
     const atoms = model.atoms ?? [];
@@ -1097,7 +1114,7 @@ function boot() {
         select.dataset.structurePartStyle = key;
         select.setAttribute('aria-label', `${nodes[0].name} 的表示`);
         for (const [value, text] of [['', '跟随结构'], ['cartoon', '结构示意'], ['blob', '团块'],
-          ['functional', '功能分区'], ['surface', '低分辨率表面'], ['backbone', '主链'], ['spacefill', '原子填充']]) {
+          ['functional', '功能分区'], ['surface', '低分辨率表面'], ['backbone', '主链'], ['spacefill', '原子填充'], ['original', '原始结构']]) {
           select.add(new Option(text, value));
         }
         const asset = active.scene.assets.find(({ id }) => id === nodes[0].assetId);
@@ -1284,7 +1301,9 @@ function boot() {
       }
     }
     renderList('viewer-notes', notes, (item, { text }) => { item.textContent = text; });
-    const entries = evidence.flatMap((entry) => {
+    // the "schematic" entry of a plain coordinate file is about its simplified picture; while the file is shown as deposited, what is on screen is the deposited coordinates
+    const asDeposited = Boolean(active?.model) && representationOf(active) === 'original' && depositedEvidence(active.model);
+    const entries = evidence.map((entry) => (asDeposited && entry.type === 'illustrative' && entry.style === 'cartoon' && !entry.citation ? asDeposited : entry)).flatMap((entry) => {
       if (typeof entry.type === 'string' || typeof entry.citation === 'string') return [entry];
       return Object.entries(EVIDENCE_LABELS).flatMap(([type]) => {
         const fields = entry[type];
@@ -2136,7 +2155,7 @@ function boot() {
     },
   })));
   window.glow = commands.api;
-  viewPanel = createViewPanel({ root: elements['view-controls'], navRoot: elements['view-navigation'], api: commands.api, viewport, chains: () => (active?.model ? [...new Set(selectionSpace(active.model).residues.map((r) => r.chain))] : []) });
+  viewPanel = createViewPanel({ root: elements['view-controls'], navRoot: elements['view-navigation'], api: commands.api, viewport, shownStyle: () => (representationOf(active) === 'original' ? 'original' : 'cartoon'), chains: () => (active?.model ? [...new Set(selectionSpace(active.model).residues.map((r) => r.chain))] : []) });
   window.__glowStats = () => ({ ...viewport.stats(), ribosome: ribosomeView.status() });   // read-only render statistics, for leak checks (tools/viewer-stability-check.cjs)
   const detachBridge = attachCommandBridge(window, commands.api, { getSceneToken: () => active });
   window.addEventListener('pagehide', (event) => {

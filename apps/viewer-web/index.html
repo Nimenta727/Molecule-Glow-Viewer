@@ -94,6 +94,7 @@
             <div id="representation-controls" class="structure-form" hidden>
               <label id="representation-label" for="representation-style">结构表示</label>
               <select id="representation-style">
+                <option value="original">原始结构（文件里的全部原子）</option>
                 <option value="cartoon">结构示意</option>
                 <option value="backbone">主链</option>
                 <option value="blob">团块（墨线）</option>
@@ -102,6 +103,7 @@
                 <option value="spacefill">原子填充（每个原子一个球）</option>
               </select>
             </div>
+            <details id="original-note" class="structure-summary" open hidden><summary>原始结构：这个文件里有什么</summary><ul id="original-note-list"></ul></details>
             <p id="functional-evidence" class="structure-summary" hidden>橙色标记显示配体 8 Å 内的残基代表点。其余体积由坐标分组估算。</p>
             <form id="selection-form" class="structure-form" hidden>
               <label for="chain-id">链</label>

@@ -88,7 +88,7 @@ test('PDB fixed columns preserve mapping fields, alternate locations and explici
   assert.equal(parsed.atoms[1].element, 'O');
   for (const atom of parsed.atoms) {
     assert.ok(Array.isArray(atom.position) && atom.position.length === 3);
-    for (const [key, value] of Object.entries(atom)) if (key !== 'position' && key !== 'bFactor') assert.equal(typeof value, 'string', `${key} is a string field`);
+    for (const [key, value] of Object.entries(atom)) if (key !== 'position' && key !== 'bFactor' && key !== 'occupancy') assert.equal(typeof value, 'string', `${key} is a string field`);
     assert.ok(atom.bFactor === null || Number.isFinite(atom.bFactor), 'bFactor is a number, or null when the column is empty');
   }
 });
@@ -138,7 +138,7 @@ test('mmCIF tokenization handles quoted and semicolon multiline values, auth/lab
   assert.deepEqual(third.position, [0.5, -1.25, 2]);
   for (const atom of parsed.atoms) {
     assert.ok(Array.isArray(atom.position) && atom.position.length === 3);
-    for (const [key, value] of Object.entries(atom)) if (key !== 'position' && key !== 'bFactor') assert.equal(typeof value, 'string', `${key} is a string field`);
+    for (const [key, value] of Object.entries(atom)) if (key !== 'position' && key !== 'bFactor' && key !== 'occupancy') assert.equal(typeof value, 'string', `${key} is a string field`);
     assert.ok(atom.bFactor === null || Number.isFinite(atom.bFactor), 'bFactor is a number, or null when the column is empty');
   }
 });

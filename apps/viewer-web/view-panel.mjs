@@ -4,14 +4,14 @@
  * Nothing here draws or changes a structure by itself: every button calls one command (so the validation and the error messages are the ones of the command), and a command's error is shown in the panel.
  * `api.run(name, args)` is the Viewer's command queue; `viewport` is the render viewport (navigation only); `chains()` lists the chain ids of the open structure.
  */
-const STYLES = [['cartoon', '卡通'], ['backbone', '主链'], ['blob', '团块'], ['sticks', '价键'], ['ballstick', '球棍'], ['hidden', '隐藏']];
+const STYLES = [['original', '原始结构'], ['cartoon', '卡通'], ['backbone', '主链'], ['blob', '团块'], ['sticks', '价键'], ['ballstick', '球棍'], ['hidden', '隐藏']];
 const FORCES = [[['hbond'], '氢键'], [['salt'], '盐桥'], [['hydrophobic'], '疏水作用'], [['hbond', 'salt', 'hydrophobic'], '全部作用力']];
 const COLORS = [['chain', '按链'], ['rainbow', '彩虹'], ['secondary', '二级结构'], ['hydrophobicity', '疏水性'], ['charge', '电荷'], ['bfactor', 'B 因子'], ['entity', '默认']];
 const SURFACES = [['plain', '单色表面'], ['hydrophobicity', '疏水表面'], ['electrostatic', '静电表面（简化）']];
 const VIEWS = [['front', '正面'], ['back', '背面'], ['left', '左'], ['right', '右'], ['top', '上'], ['bottom', '下']];
 const MODES = [['rotate', '旋转'], ['pan', '平移'], ['zoom', '缩放']];
 
-export function createViewPanel({ root, navRoot, api, viewport, chains, document: doc = root.ownerDocument }) {
+export function createViewPanel({ root, navRoot, api, viewport, chains, shownStyle = () => 'cartoon', document: doc = root.ownerDocument }) {
   const make = (tag, props = {}, ...children) => {
     const node = doc.createElement(tag);
     for (const [key, value] of Object.entries(props)) { if (key === 'class') node.className = value; else if (key === 'text') node.textContent = value; else node.setAttribute(key, value); }
@@ -55,7 +55,7 @@ export function createViewPanel({ root, navRoot, api, viewport, chains, document
   const list = make('div', { class: 'view-chains', role: 'list' });
   const hiddenChains = new Set(); let isolated = null;
   async function setChain(id, visible) {
-    const result = await run('show', [`chain ${id}`, visible ? 'cartoon' : 'hidden'], visible ? `显示链 ${id}` : `隐藏链 ${id}`);
+    const result = await run('show', [`chain ${id}`, visible ? shownStyle() : 'hidden'], visible ? `显示链 ${id}` : `隐藏链 ${id}`);
     if (result) { if (visible) hiddenChains.delete(id); else hiddenChains.add(id); }
     return Boolean(result);
   }
@@ -71,7 +71,7 @@ export function createViewPanel({ root, navRoot, api, viewport, chains, document
     }));
     if (!ids.length) list.append(make('p', { class: 'view-hint', text: '打开结构后，这里列出每条链。' }));
   }
-  const allButtons = row(button('全部显示', async () => { await run('show', ['all', 'cartoon'], '全部显示'); hiddenChains.clear(); isolated = null; refreshChains(); }), button('取消选择', () => run('select', 'none', '已取消选择')));
+  const allButtons = row(button('全部显示', async () => { await run('show', ['all', shownStyle()], '全部显示'); hiddenChains.clear(); isolated = null; refreshChains(); }), button('取消选择', () => run('select', 'none', '已取消选择')));
 
   // ---- look packs (plugin: 光影包; the command refuses with the way back when the plugin is switched off) ----
   const packRow = row();
